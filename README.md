@@ -69,7 +69,7 @@ pytest
 
 ## Optional AI assistant
 
-FlowPilot also provides an optional AI helper for summarization, classification, and task extraction. It uses an OpenAI-compatible API and requires an API key configured on the server or shell environment. See [AI assistant setup](docs/AI_ASSISTANT.md). The hosted web interface does not expose these AI tools yet.
+FlowPilot also provides an optional AI helper for summarization, classification, and task extraction. It uses an OpenAI-compatible API and requires an API key configured on the server or shell environment. See [AI assistant setup](docs/AI_ASSISTANT.md). The hosted web interface exposes these tools through the Assistant IA panel. Set `FLOWPILOT_AI_API_KEY` as a server-side environment variable before using them.
 
 ## Roadmap
 
