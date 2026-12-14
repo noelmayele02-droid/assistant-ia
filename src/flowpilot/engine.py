@@ -11,7 +11,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
 
-_PLACEHOLDER = re.compile(r"{{\\s*([a-zA-Z0-9_.-]+)\\s*}}")
+_PLACEHOLDER = re.compile(r"{{\s*([a-zA-Z0-9_.-]+)\s*}}")
 
 
 class WorkflowError(ValueError):
