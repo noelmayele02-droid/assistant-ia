@@ -1,0 +1,26 @@
+{
+  "name": "welcome",
+  "inputs": {
+    "user": {
+      "name": "Noel"
+    }
+  },
+  "steps": [
+    {
+      "id": "welcome-message",
+      "type": "log",
+      "message": "Hello {{ user.name }}! Welcome to FlowPilot."
+    },
+    {
+      "id": "set-status",
+      "type": "set",
+      "key": "status",
+      "value": "ready"
+    },
+    {
+      "id": "finish",
+      "type": "log",
+      "message": "Workflow status: {{ status }}"
+    }
+  ]
+}
