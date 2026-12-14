@@ -38,6 +38,8 @@ def run_ai_tool(method: str, text: str):
     try:
         return getattr(get_ai_assistant(), method)(text)
     except AIError as exc:
+        if "FLOWPILOT_GEMINI_API_KEY" in str(exc):
+            raise HTTPException(status_code=503, detail="AI is not configured yet. Add FLOWPILOT_GEMINI_API_KEY in Vercel Production variables, then redeploy.") from exc
         if "FLOWPILOT_AI_API_KEY" in str(exc):
             raise HTTPException(status_code=503, detail="AI is not configured yet. Add FLOWPILOT_AI_API_KEY in Vercel Production variables, then redeploy.") from exc
         status = exc.status_code
