@@ -1,6 +1,6 @@
 # FlowPilot
 
-**A small, safe, local-first workflow automation engine.**
+**A secure workflow automation studio with simulation-first execution, allowlisted HTTPS actions, and AI assistance.**
 
 🌐 **Live website:** [Open FlowPilot](https://flowpilot-albertisaacnoelmayele-8658.vercel.app) · [API documentation](https://flowpilot-albertisaacnoelmayele-8658.vercel.app/docs)
 
@@ -67,7 +67,7 @@ python -m pip install -e ".[dev]"
 pytest
 ```
 
-## Optional AI assistant
+## Workflow execution security\n\nSee [Workflow execution](docs/WORKFLOW_EXECUTION.md) for the live-execution kill switch, exact-host HTTPS allowlist, limits, and API examples. The browser interface defaults to simulation; `/api/run` always simulates for backward compatibility.\n\n## Optional AI assistant
 
 FlowPilot also provides an optional AI helper for summarization, classification, and task extraction. It uses an OpenAI-compatible API and requires an API key configured on the server or shell environment. See [AI assistant setup](docs/AI_ASSISTANT.md). The hosted web interface exposes these tools through the Assistant IA panel. Gemini is the default provider (`FLOWPILOT_GEMINI_API_KEY`); OpenAI remains available with `FLOWPILOT_AI_PROVIDER=openai` and `FLOWPILOT_AI_API_KEY`. See [AI assistant setup](docs/AI_ASSISTANT.md) for configuration.
 

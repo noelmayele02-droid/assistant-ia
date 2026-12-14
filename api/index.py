@@ -1,7 +1,7 @@
 """FlowPilot public web app and API."""
-from pathlib import Path
-import re
+import os
 import sys
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -10,15 +10,23 @@ from pydantic import BaseModel, Field
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from flowpilot.ai import AIError, AIWorkflowAssistant  # noqa: E402
+from flowpilot.engine import WorkflowEngine, WorkflowError  # noqa: E402
 
-app = FastAPI(title="FlowPilot API", description="A safe, declarative workflow automation API with optional AI tools.", version="0.2.0")
+VERSION = "0.3.0"
+app = FastAPI(
+    title="FlowPilot API",
+    description="A secure, declarative workflow automation platform with dry-run, allowlisted HTTP execution and AI tools.",
+    version=VERSION,
+)
 INDEX = ROOT / "index.html"
 MAX_AI_TEXT_LENGTH = 12000
+engine = WorkflowEngine()
 
 
 class RunRequest(BaseModel):
     workflow: dict = Field(..., description="A FlowPilot workflow definition")
     dry_run: bool = True
+    confirmation: str | None = None
 
 
 class AITextRequest(BaseModel):
@@ -39,60 +47,50 @@ def run_ai_tool(method: str, text: str):
         return getattr(get_ai_assistant(), method)(text)
     except AIError as exc:
         if "FLOWPILOT_GEMINI_API_KEY" in str(exc):
-            raise HTTPException(status_code=503, detail="AI is not configured yet. Add FLOWPILOT_GEMINI_API_KEY in Vercel Production variables, then redeploy.") from exc
+            raise HTTPException(status_code=503, detail="AI is not configured. Add FLOWPILOT_GEMINI_API_KEY to Production variables and redeploy.") from exc
         if "FLOWPILOT_AI_API_KEY" in str(exc):
-            raise HTTPException(status_code=503, detail="AI is not configured yet. Add FLOWPILOT_AI_API_KEY in Vercel Production variables, then redeploy.") from exc
+            raise HTTPException(status_code=503, detail="AI is not configured. Add FLOWPILOT_AI_API_KEY to Production variables and redeploy.") from exc
         status = exc.status_code
         if status in (401, 403):
-            raise HTTPException(status_code=503, detail="The AI provider rejected the API key. Check that the key is valid, active, and belongs to an API account with access.") from exc
+            raise HTTPException(status_code=503, detail="The AI provider rejected the API key. Verify the key and provider access.") from exc
         if status == 429:
-            raise HTTPException(status_code=503, detail="The AI provider quota or rate limit was reached. Check API billing, available credits, and usage limits.") from exc
+            raise HTTPException(status_code=503, detail="The AI provider quota or rate limit was reached. Check provider usage limits.") from exc
         if status == 404:
-            raise HTTPException(status_code=503, detail="The configured AI model or API endpoint was not found. Check FLOWPILOT_AI_MODEL and FLOWPILOT_AI_BASE_URL.") from exc
+            raise HTTPException(status_code=503, detail="The configured AI model or endpoint was not found. Check FLOWPILOT_AI_MODEL and FLOWPILOT_AI_BASE_URL.") from exc
         if status is not None and status >= 500:
             raise HTTPException(status_code=502, detail="The AI provider is temporarily unavailable. Please retry later.") from exc
         if status is not None:
-            raise HTTPException(status_code=502, detail=f"The AI provider rejected the request (HTTP {status}). Check the provider configuration.") from exc
+            raise HTTPException(status_code=502, detail=f"The AI provider rejected the request (HTTP {status}).") from exc
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-def validate_workflow(w):
-    if not isinstance(w.get("name"), str) or not w["name"].strip():
-        raise ValueError("Workflow requires a non-empty name.")
-    steps = w.get("steps")
-    if not isinstance(steps, list):
-        raise ValueError("Workflow steps must be a list.")
-    seen = set()
-    for i, step in enumerate(steps):
-        if not isinstance(step, dict) or not isinstance(step.get("id"), str) or not step["id"]:
-            raise ValueError(f"Step {i} requires an id.")
-        if step["id"] in seen:
-            raise ValueError("Duplicate step id: " + step["id"])
-        seen.add(step["id"])
-        kind = step.get("type")
-        if kind not in {"log", "set", "http"}:
-            raise ValueError("Unsupported step type: " + str(kind))
-        if kind == "log" and not isinstance(step.get("message"), str):
-            raise ValueError("Log step requires a message.")
-        if kind == "set" and (not isinstance(step.get("key"), str) or not step["key"]):
-            raise ValueError("Set step requires a key.")
-        if kind == "http" and not str(step.get("url", "")).startswith(("https://", "http://")):
-            raise ValueError("HTTP step requires an http(s) URL.")
-
-
-def render(value, context):
-    if isinstance(value, str):
-        def replace(match):
-            current = context
-            for part in match.group(1).split("."):
-                if not isinstance(current, dict) or part not in current:
-                    raise ValueError("Unknown context variable: " + match.group(1))
-                current = current[part]
-            return str(current)
-        return re.sub(r"{{\\s*([a-zA-Z0-9_.-]+)\\s*}}", replace, value)
-    return value
+def execute_workflow(payload: RunRequest):
+    try:
+        engine.validate(payload.workflow)
+        if not payload.dry_run:
+            enabled = os.getenv("FLOWPILOT_LIVE_EXECUTION_ENABLED", "false").lower() == "true"
+            if not enabled:
+                raise HTTPException(status_code=403, detail="Live execution is disabled by the administrator. Enable FLOWPILOT_LIVE_EXECUTION_ENABLED only after configuring an HTTP host allowlist.")
+            if payload.confirmation != "EXECUTE":
+                raise HTTPException(status_code=400, detail="Explicit confirmation required: set confirmation to EXECUTE.")
+        allowlist = {
+            host.strip().lower().rstrip(".")
+            for host in os.getenv("FLOWPILOT_HTTP_ALLOWLIST", "").split(",")
+            if host.strip()
+        }
+        result = engine.run(payload.workflow, dry_run=payload.dry_run, allowed_http_hosts=allowlist)
+        return {
+            "workflow": result.workflow,
+            "status": result.status,
+            "mode": "simulation" if payload.dry_run else "live",
+            "steps_completed": result.steps_completed,
+            "logs": result.logs,
+            "context": result.context,
+        }
+    except WorkflowError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -104,36 +102,39 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "service": "FlowPilot API", "version": "0.2.0"}
+    return {
+        "ok": True,
+        "service": "FlowPilot API",
+        "version": VERSION,
+        "capabilities": {
+            "workflow_validation": True,
+            "dry_run": True,
+            "live_http_execution": os.getenv("FLOWPILOT_LIVE_EXECUTION_ENABLED", "false").lower() == "true",
+            "http_allowlist_configured": bool(os.getenv("FLOWPILOT_HTTP_ALLOWLIST", "").strip()),
+            "ai_assistant": True,
+        },
+    }
 
 
 @app.post("/api/validate")
 def validate(payload: RunRequest):
     try:
-        validate_workflow(payload.workflow)
-    except ValueError as exc:
+        engine.validate(payload.workflow)
+    except WorkflowError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return {"valid": True, "workflow": payload.workflow["name"]}
+    return {"valid": True, "workflow": payload.workflow["name"], "steps": len(payload.workflow["steps"]), "version": VERSION}
 
 
 @app.post("/api/run")
 def run(payload: RunRequest):
-    try:
-        w = payload.workflow
-        validate_workflow(w)
-        context = dict(w.get("inputs", {}))
-        logs = []
-        for step in w["steps"]:
-            kind = step["type"]
-            if kind == "log":
-                logs.append(render(step["message"], context))
-            elif kind == "set":
-                context[step["key"]] = render(step.get("value"), context)
-            elif kind == "http":
-                logs.append("DRY RUN: " + step.get("method", "GET").upper() + " " + step["url"])
-        return {"workflow": w["name"], "status": "dry-run", "steps_completed": len(w["steps"]), "logs": logs, "context": context}
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    # Backwards-compatible endpoint: this route always simulates.
+    payload.dry_run = True
+    return execute_workflow(payload)
+
+
+@app.post("/api/execute")
+def execute(payload: RunRequest):
+    return execute_workflow(payload)
 
 
 @app.post("/api/ai/summarize")

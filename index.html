@@ -1,67 +1,77 @@
 <!doctype html>
 <html lang="fr"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="FlowPilot — automatisez vos tâches avec des workflows simples, sûrs et lisibles.">
-<meta name="theme-color" content="#101827"><title>FlowPilot — Workflow automation</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="FlowPilot — plateforme professionnelle d'automatisation de workflows, simulation sécurisée et intelligence artificielle.">
+<meta name="theme-color" content="#080d19"><title>FlowPilot — Automation Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--muted:#9aabc4;--text:#edf4ff;--line:#26364f;--accent:#77e0bd;--blue:#8eb8ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#1d3b58 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:1080px;margin:auto;padding:34px 22px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;font-size:20px}.pill{border:1px solid #326b61;color:var(--accent);border-radius:999px;padding:5px 11px;font-size:12px}
-.hero{padding:62px 0 34px;max-width:760px}.eyebrow{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:1.6px;text-transform:uppercase}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.04;letter-spacing:-2px;margin:14px 0}.hero p{color:var(--muted);font-size:18px;max-width:650px}
-.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.panel{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}.panel h2{font-size:18px;margin:0 0 7px}.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
-textarea{width:100%;min-height:330px;resize:vertical;background:#0a1322;color:#dce9ff;border:1px solid var(--line);border-radius:12px;padding:15px;font:13px/1.55 ui-monospace,monospace;outline:none}textarea:focus{border-color:var(--blue)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}button{border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer;background:var(--accent);color:#08251e}button:disabled{opacity:.55;cursor:wait}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;min-height:330px;background:#0a1322;border:1px solid var(--line);border-radius:12px;padding:15px;color:#cce0ff;font:13px/1.55 ui-monospace,monospace}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.feature{padding:17px;border:1px solid var(--line);border-radius:14px;background:rgba(18,29,48,.55)}.feature b{display:block;margin-bottom:5px}.feature span{color:var(--muted);font-size:13px}footer{margin-top:32px;color:var(--muted);font-size:13px}a{color:var(--blue)}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.features{grid-template-columns:1fr}.hero{padding-top:45px}pre{min-height:200px}}
-</style></head><body><main>
-<div class="top"><div class="brand">✳ FlowPilot</div><span class="pill">API en ligne · v0.1.0</span></div>
-<section class="hero"><div class="eyebrow">Automatisation claire et maîtrisée</div><h1>Vos workflows.<br>En pilote automatique.</h1>
-<p>Créez, validez et simulez des automatisations avec des étapes simples. Commencez en mode simulation : aucun appel réseau n'est envoyé.</p></section>
-<section class="layout"><div class="panel"><h2>Définir un workflow</h2><p class="sub">Modifiez le JSON, puis validez ou exécutez en simulation.</p>
-<textarea id="workflow" spellcheck="false">{
-  "name": "welcome",
-  "inputs": {"user": {"name": "Noel"}},
+:root{color-scheme:dark;--bg:#080d19;--surface:#101a2b;--surface2:#142238;--line:#253752;--text:#eef5ff;--muted:#91a4bf;--mint:#69e4bd;--blue:#8eb9ff;--amber:#f6c76b;--red:#ff8e9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#173b53 0,transparent 42%),radial-gradient(ellipse at 0% 50%,#17213a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,textarea{font:inherit}button{cursor:pointer;border:1px solid transparent;border-radius:10px;padding:10px 15px;font-weight:750;background:var(--mint);color:#06251c}button.secondary{background:#1b2b43;border-color:#344967;color:var(--text)}button.ghost{background:transparent;border-color:var(--line);color:var(--muted)}button:disabled{opacity:.5;cursor:wait}a{color:var(--blue)}
+.shell{max-width:1220px;margin:auto;padding:26px 24px 70px}.nav{display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:850;letter-spacing:-.5px}.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7af0c8,#5daaff);color:#071522;font-size:22px}.navright{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.chip{border:1px solid #2e655c;background:#102b2b;color:var(--mint);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}.chip.neutral{border-color:var(--line);background:#121e30;color:var(--muted)}
+.hero{padding:62px 0 34px;max-width:820px}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mint);font-weight:800}.hero h1{font-size:clamp(38px,6vw,66px);letter-spacing:-2.8px;line-height:1.04;margin:13px 0 15px}.hero p{color:var(--muted);font-size:17px;max-width:680px;margin:0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 22px}.metric,.panel,.feature{background:linear-gradient(145deg,rgba(19,32,52,.96),rgba(13,23,39,.96));border:1px solid var(--line);border-radius:16px}.metric{padding:15px 18px}.metric strong{display:block;font-size:20px}.metric span{color:var(--muted);font-size:12px}
+.workspace{display:grid;grid-template-columns:1.08fr .92fr;gap:16px}.panel{padding:20px;min-width:0}.panelhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}.panel h2{font-size:17px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0}.editor{width:100%;min-height:360px;resize:vertical;background:#080f1c;color:#dceaff;border:1px solid #293d59;border-radius:12px;padding:15px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}.editor:focus{border-color:var(--blue);box-shadow:0 0 0 3px #8eb9ff20}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.toolbar button{font-size:13px}.result{min-height:360px;max-height:560px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#080f1c;border:1px solid #293d59;border-radius:12px;padding:15px;color:#cfe2ff;font:13px/1.65 ui-monospace,monospace}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin:9px 0 12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px #69e4bd80}.modebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:0 0 13px;background:#0c1625}.toggle{display:flex;gap:7px;align-items:center;font-size:13px}.toggle input{accent-color:var(--mint);width:16px;height:16px}.warning{font-size:12px;color:var(--amber);margin:10px 0 0}
+.ai{margin-top:17px}.ai textarea{width:100%;min-height:135px;resize:vertical;background:#080f1c;color:var(--text);border:1px solid #293d59;border-radius:12px;padding:14px;outline:none}.ai textarea:focus{border-color:var(--blue)}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.feature{padding:16px}.feature b{display:block;margin-bottom:5px}.feature span{color:var(--muted);font-size:12px}.foot{margin-top:28px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}.metrics,.features{grid-template-columns:1fr}.hero{padding-top:45px}.editor{min-height:270px}.result{min-height:210px}.shell{padding:18px 14px 50px}}
+</style></head><body><main class="shell">
+<header class="nav"><div class="brand"><span class="logo">✳</span>FlowPilot <span class="chip neutral">AUTOMATION STUDIO</span></div><div class="navright"><span class="chip" id="apiBadge">● Connexion API…</span><span class="chip neutral" id="version">v—</span></div></header>
+<section class="hero"><div class="eyebrow">Orchestration intelligente · Contrôle total</div><h1>De l'idée à l'action.<br><span style="color:var(--mint)">En toute maîtrise.</span></h1><p>Concevez, validez et pilotez des workflows lisibles. Simulez sans risque, puis autorisez explicitement les appels HTTP vers vos domaines approuvés.</p></section>
+<section class="metrics"><div class="metric"><strong>Simulation native</strong><span>Inspectez chaque étape sans appel réseau.</span></div><div class="metric"><strong>HTTP sous contrôle</strong><span>HTTPS uniquement · domaines autorisés.</span></div><div class="metric"><strong>IA intégrée</strong><span>Résumé, classification et extraction de tâches.</span></div></section>
+<section class="workspace"><article class="panel"><div class="panelhead"><div><h2>Éditeur de workflow</h2><p class="sub">Définition JSON · étapes déterministes · variables contextuelles</p></div><span class="chip neutral">JSON</span></div>
+<textarea class="editor" id="workflow" spellcheck="false">{
+  "name": "welcome-flow",
+  "inputs": {
+    "customer": { "name": "Alex", "plan": "Pro" }
+  },
   "steps": [
-    {"id": "hello", "type": "log", "message": "Bonjour {{ user.name }} !"},
-    {"id": "status", "type": "set", "key": "state", "value": "ready"},
-    {"id": "done", "type": "log", "message": "État : {{ state }}"}
+    {
+      "id": "welcome",
+      "type": "log",
+      "message": "Bienvenue {{ customer.name }} !"
+    },
+    {
+      "id": "set_status",
+      "type": "set",
+      "key": "account_status",
+      "value": "active"
+    },
+    {
+      "id": "finish",
+      "type": "log",
+      "message": "Compte {{ account_status }} · offre {{ customer.plan }}"
+    }
   ]
 }</textarea>
-<div class="actions"><button id="validate">Valider</button><button id="run">Lancer en simulation</button></div></div>
-<div class="panel"><h2>Résultat</h2><p class="sub" id="status">En attente d'une action.</p><pre id="output">Le résultat apparaîtra ici…</pre></div></section>
-<section class="features"><div class="feature"><b>Simple</b><span>Des workflows JSON lisibles et faciles à versionner.</span></div><div class="feature"><b>Prudent</b><span>La simulation est activée par défaut pour inspecter les actions.</span></div><div class="feature"><b>Ouvert</b><span>API HTTP documentée, code source public sur GitHub.</span></div></section>
-<section class="panel" style="margin-top:18px">
-<h2>Assistant IA</h2><p class="sub">Résumez un texte, classez-le ou transformez-le en tâches. Vos textes sont envoyés au fournisseur IA configuré par l’administrateur.</p>
-<textarea id="aiText" style="min-height:150px" placeholder="Collez ici un texte à analyser…"></textarea>
-<div class="actions"><button id="summarize">Résumer</button><button id="classify">Classifier</button><button id="tasks">Générer des tâches</button></div>
-<p class="sub" id="aiStatus" aria-live="polite">L’assistant IA nécessite une clé serveur configurée.</p><pre id="aiOutput" style="min-height:120px">Le résultat IA apparaîtra ici…</pre>
-</section>
-<footer>FlowPilot est un projet open source en développement. <a href="https://github.com/noelmayele02-droid/assistant-ia">Voir le code sur GitHub</a> · <a href="/docs">Documentation de l'API</a></footer>
+<div class="toolbar"><button id="validate">✓ Valider le workflow</button><button class="secondary" id="simulate">▶ Simuler</button><button class="ghost" id="format">Formatter JSON</button></div>
+</article><article class="panel"><div class="panelhead"><div><h2>Centre d'exécution</h2><p class="sub">Résultats, journaux et état du traitement</p></div><span class="chip neutral" id="runBadge">PRÊT</span></div>
+<div class="modebar"><label class="toggle"><input id="liveMode" type="checkbox"> Autoriser l'exécution réelle</label><span class="chip" id="modeBadge">MODE SIMULATION</span></div>
+<p class="warning" id="liveNote">La simulation est le mode par défaut. L'exécution réelle nécessite une activation administrateur et une liste de domaines HTTPS autorisés.</p>
+<div class="toolbar" style="margin:0 0 10px"><button id="execute" class="secondary">Exécuter le workflow</button></div>
+<div class="status" id="runStatus"><span class="dot"></span>En attente d'une action.</div><pre class="result" id="output">Le résultat détaillé apparaîtra ici…</pre>
+</article></section>
+<section class="panel ai"><div class="panelhead"><div><h2>Copilote IA</h2><p class="sub">Transformez du contenu brut en informations et actions structurées.</p></div><span class="chip">GEMINI / OPENAI</span></div>
+<textarea id="aiText" placeholder="Collez un brief, un compte rendu, une demande client ou une procédure à analyser…"></textarea>
+<div class="toolbar"><button id="summarize">✧ Résumer</button><button class="secondary" id="classify">Classifier</button><button class="secondary" id="tasks">Extraire les tâches</button></div>
+<div class="status" id="aiStatus" aria-live="polite"><span class="dot"></span>Assistant prêt · vos textes sont traités côté serveur.</div><pre class="result" id="aiOutput" style="min-height:120px">Les résultats de l'analyse apparaîtront ici…</pre></section>
+<section class="features"><div class="feature"><b>Conçu pour être sûr</b><span>Pas de shell, pas de code dynamique, appels HTTP restreints par allowlist.</span></div><div class="feature"><b>Transparent</b><span>Résultats structurés, contexte de workflow et journaux lisibles.</span></div><div class="feature"><b>Extensible</b><span>API documentée, formats JSON et intégration IA côté serveur.</span></div></section>
+<footer class="foot"><span>© FlowPilot · Automation Studio · <span id="footerVersion">v0.3.0</span></span><span><a href="/docs">API Docs</a> · <a href="https://github.com/noelmayele02-droid/assistant-ia">GitHub open source</a></span></footer>
 </main><script>
-const editor=document.getElementById('workflow'), output=document.getElementById('output'), statusLine=document.getElementById('status');
-async function send(path,button){
- let workflow;try{workflow=JSON.parse(editor.value)}catch(e){statusLine.textContent='JSON invalide';output.textContent=e.message;return}
- button.disabled=true;statusLine.textContent='Traitement en cours…';
- try{const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workflow,dry_run:true})});const data=await response.json();if(!response.ok)throw new Error(data.detail||'Erreur API');statusLine.textContent=data.valid?'Workflow valide':('Statut : '+data.status);output.textContent=JSON.stringify(data,null,2)}
- catch(e){statusLine.textContent='Une erreur est survenue';output.textContent=e.message}finally{button.disabled=false}
-}
-document.getElementById('validate').addEventListener('click',e=>send('/api/validate',e.currentTarget));
-document.getElementById('run').addEventListener('click',e=>send('/api/run',e.currentTarget));
-async function ai(path,button){
- const text=document.getElementById('aiText').value;
- const state=document.getElementById('aiStatus'), out=document.getElementById('aiOutput');
- if(!text.trim()){state.textContent='Saisissez un texte avant de continuer.';return}
- button.disabled=true;state.textContent='Analyse IA en cours…';
- try{
-  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.detail||'Erreur API');
-  state.textContent='Analyse terminée';out.textContent=JSON.stringify(data,null,2);
- }catch(error){state.textContent='Service indisponible';out.textContent=error.message}
- finally{button.disabled=false}
-}
-document.getElementById('summarize').addEventListener('click',e=>ai('/api/ai/summarize',e.currentTarget));
-document.getElementById('classify').addEventListener('click',e=>ai('/api/ai/classify',e.currentTarget));
-document.getElementById('tasks').addEventListener('click',e=>ai('/api/ai/tasks',e.currentTarget));
+const $=id=>document.getElementById(id);
+const editor=$('workflow'), output=$('output'), runStatus=$('runStatus');
+let health=null;
+function setStatus(el,msg){el.textContent=msg}
+async function request(path,body){const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw new Error(data.detail||'Erreur API');return data}
+function parseWorkflow(){try{return JSON.parse(editor.value)}catch(e){throw new Error('JSON invalide : '+e.message)}}
+function showResult(data){output.textContent=JSON.stringify(data,null,2)}
+$('format').addEventListener('click',()=>{try{editor.value=JSON.stringify(parseWorkflow(),null,2);setStatus(runStatus,'JSON formaté.')}catch(e){setStatus(runStatus,e.message)}});
+$('validate').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;setStatus(runStatus,'Validation en cours…');try{const data=await request('/api/validate',{workflow:parseWorkflow()});showResult(data);$('runBadge').textContent='VALIDE';setStatus(runStatus,'✓ Workflow valide · '+data.steps+' étape(s).')}catch(err){$('runBadge').textContent='ERREUR';setStatus(runStatus,err.message);showResult({error:err.message})}finally{b.disabled=false}});
+async function execute(){const live=$('liveMode').checked;const payload={workflow:parseWorkflow(),dry_run:!live};if(live){if(!health?.capabilities?.live_http_execution)throw new Error("L'exécution réelle n'est pas activée par l'administrateur.");if(!confirm("Confirmer l'exécution réelle ? Des requêtes HTTP seront envoyées uniquement aux domaines autorisés."))return;payload.confirmation='EXECUTE'}const data=await request('/api/execute',payload);showResult(data);$('runBadge').textContent=live?'EXÉCUTÉ':'SIMULÉ';setStatus(runStatus,'✓ '+(live?'Exécution réelle':'Simulation')+' terminée · '+data.steps_completed+' étape(s).')}
+$('simulate').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{$('liveMode').checked=false;syncMode();const data=await request('/api/execute',{workflow:parseWorkflow(),dry_run:true});showResult(data);$('runBadge').textContent='SIMULÉ';setStatus(runStatus,'✓ Simulation terminée · aucun appel HTTP envoyé.')}catch(err){$('runBadge').textContent='ERREUR';setStatus(runStatus,err.message);showResult({error:err.message})}finally{b.disabled=false}});
+$('execute').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;setStatus(runStatus,'Exécution en cours…');try{await execute()}catch(err){$('runBadge').textContent='BLOQUÉ';setStatus(runStatus,err.message);showResult({error:err.message})}finally{b.disabled=false}});
+function syncMode(){const live=$('liveMode').checked;$('modeBadge').textContent=live?'MODE RÉEL':'MODE SIMULATION';$('modeBadge').className=live?'chip neutral':'chip';$('liveNote').textContent=live?'Attention : les requêtes HTTP seront réellement envoyées, uniquement vers les domaines autorisés.':'La simulation est le mode par défaut. L’exécution réelle nécessite une activation administrateur et une liste de domaines HTTPS autorisés.'}
+$('liveMode').addEventListener('change',syncMode);
+async function ai(path,button){const text=$('aiText').value;if(!text.trim()){setStatus($('aiStatus'),'Saisissez un texte avant de lancer une analyse.');return}button.disabled=true;setStatus($('aiStatus'),'Analyse IA en cours…');try{const data=await request(path,{text});$('aiOutput').textContent=JSON.stringify(data,null,2);setStatus($('aiStatus'),'✓ Analyse terminée.')}catch(err){$('aiOutput').textContent=JSON.stringify({error:err.message},null,2);setStatus($('aiStatus'),'Analyse indisponible : '+err.message)}finally{button.disabled=false}}
+$('summarize').addEventListener('click',e=>ai('/api/ai/summarize',e.currentTarget));$('classify').addEventListener('click',e=>ai('/api/ai/classify',e.currentTarget));$('tasks').addEventListener('click',e=>ai('/api/ai/tasks',e.currentTarget));
+async function loadHealth(){try{const r=await fetch('/api/health');health=await r.json();if(!r.ok)throw Error('API');$('apiBadge').textContent='● API opérationnelle';$('version').textContent='v'+health.version;$('footerVersion').textContent='v'+health.version;$('liveMode').disabled=!health.capabilities.live_http_execution;$('execute').textContent=health.capabilities.live_http_execution?'Exécuter le workflow':'Exécution réelle verrouillée';if(!health.capabilities.live_http_execution)$('liveNote').textContent='L’exécution réelle est verrouillée par l’administrateur. Configurez les variables serveur dédiées après revue de sécurité.';}catch(e){$('apiBadge').textContent='● API indisponible'}}
+syncMode();loadHealth();
 </script></body></html>
