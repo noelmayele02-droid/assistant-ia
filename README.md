@@ -2,6 +2,9 @@
 
 **A small, safe, local-first workflow automation engine.**
 
+🌐 **Live website:** [Open FlowPilot](https://flowpilot-mr6f0d9bx-albertisaacnoelmayele-8658.vercel.app) · [API documentation](https://flowpilot-mr6f0d9bx-albertisaacnoelmayele-8658.vercel.app/api/docs)
+
+
 FlowPilot runs declarative JSON workflows with predictable steps, structured results, and a dry-run mode. It is designed as a readable foundation for personal automation and AI-assisted workflows—not as an unrestricted code executor.
 
 ## Features
