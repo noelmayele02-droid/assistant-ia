@@ -6,11 +6,18 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+
 class AIError(RuntimeError):
     """Raised when AI configuration, transport, or output is invalid."""
 
+    def __init__(self, message: str, *, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
 class AIWorkflowAssistant:
     """Summarize text, classify it, or turn it into actionable tasks."""
+
     def __init__(self, *, api_key: str | None = None, base_url: str | None = None,
                  model: str | None = None, timeout: float = 30) -> None:
         self.api_key = api_key or os.getenv("FLOWPILOT_AI_API_KEY")
@@ -39,14 +46,14 @@ class AIWorkflowAssistant:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 response_data = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            detail = exc.read(1000).decode("utf-8", errors="replace")
-            raise AIError(f"AI provider returned HTTP {exc.code}: {detail}") from exc
+            # Keep provider response bodies and credentials out of public API errors/logs.
+            raise AIError(f"AI provider returned HTTP {exc.code}.", status_code=exc.code) from exc
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            raise AIError(f"Could not contact the AI provider: {exc}") from exc
+            raise AIError(f"Could not contact the AI provider: {type(exc).__name__}.") from exc
         try:
             result = json.loads(response_data["choices"][0]["message"]["content"])
         except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
-            raise AIError("AI provider returned an invalid JSON response.") from exc
+            raise AIError("AI provider returned an invalid response format.") from exc
         if not isinstance(result, dict):
             raise AIError("AI response must be a JSON object.")
         return result

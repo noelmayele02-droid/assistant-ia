@@ -39,8 +39,19 @@ def run_ai_tool(method: str, text: str):
         return getattr(get_ai_assistant(), method)(text)
     except AIError as exc:
         if "FLOWPILOT_AI_API_KEY" in str(exc):
-            raise HTTPException(status_code=503, detail="AI is not configured yet. The site administrator must add FLOWPILOT_AI_API_KEY.") from exc
-        raise HTTPException(status_code=502, detail="The AI provider could not process this request.") from exc
+            raise HTTPException(status_code=503, detail="AI is not configured yet. Add FLOWPILOT_AI_API_KEY in Vercel Production variables, then redeploy.") from exc
+        status = exc.status_code
+        if status in (401, 403):
+            raise HTTPException(status_code=503, detail="The AI provider rejected the API key. Check that the key is valid, active, and belongs to an API account with access.") from exc
+        if status == 429:
+            raise HTTPException(status_code=503, detail="The AI provider quota or rate limit was reached. Check API billing, available credits, and usage limits.") from exc
+        if status == 404:
+            raise HTTPException(status_code=503, detail="The configured AI model or API endpoint was not found. Check FLOWPILOT_AI_MODEL and FLOWPILOT_AI_BASE_URL.") from exc
+        if status is not None and status >= 500:
+            raise HTTPException(status_code=502, detail="The AI provider is temporarily unavailable. Please retry later.") from exc
+        if status is not None:
+            raise HTTPException(status_code=502, detail=f"The AI provider rejected the request (HTTP {status}). Check the provider configuration.") from exc
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
