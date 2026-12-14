@@ -11,7 +11,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
 
-_PLACEHOLDER = re.compile(r"{{\s*([a-zA-Z0-9_.-]+)\s*}}")
+_PLACEHOLDER = re.compile(r"{{\\s*([a-zA-Z0-9_.-]+)\\s*}}")
 
 
 class WorkflowError(ValueError):
@@ -109,7 +109,10 @@ class WorkflowEngine:
         parsed = urllib.parse.urlsplit(url)
         host = (parsed.hostname or "").lower().rstrip(".")
         if parsed.scheme != "https" or not host or host not in allowed_hosts:
-            raise WorkflowError(f"Live HTTP target is not in FLOWPILOT_HTTP_ALLOWLIST: {host or 'invalid host'}.")
+            raise WorkflowError(
+                f"Live HTTP target is not in the configured allowlist "
+                f"(FLOWPILOT_HTTP_ALLOWLIST): {host or 'invalid host'}."
+            )
         try:
             addresses = {item[4][0] for item in socket.getaddrinfo(host, parsed.port or 443, type=socket.SOCK_STREAM)}
             if not addresses or any(not ipaddress.ip_address(address).is_global for address in addresses):
