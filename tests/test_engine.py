@@ -13,7 +13,9 @@ def test_runs_log_and_set_steps():
             {"id": "done", "type": "log", "message": "{{ status }}"},
         ],
     }
-    result = WorkflowEngine().run(workflow)
+    # This workflow contains no network actions, so exercise the engine's
+    # successful execution path explicitly instead of relying on its safe default.
+    result = WorkflowEngine().run(workflow, dry_run=False)
     assert result.status == "success"
     assert result.steps_completed == 3
     assert result.logs == ["Hi Noel", "ready"]
