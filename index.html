@@ -31,7 +31,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;min-height:330px;background:#0a1
 <div class="actions"><button id="validate">Valider</button><button id="run">Lancer en simulation</button></div></div>
 <div class="panel"><h2>Résultat</h2><p class="sub" id="status">En attente d'une action.</p><pre id="output">Le résultat apparaîtra ici…</pre></div></section>
 <section class="features"><div class="feature"><b>Simple</b><span>Des workflows JSON lisibles et faciles à versionner.</span></div><div class="feature"><b>Prudent</b><span>La simulation est activée par défaut pour inspecter les actions.</span></div><div class="feature"><b>Ouvert</b><span>API HTTP documentée, code source public sur GitHub.</span></div></section>
-<footer>FlowPilot est un projet open source en développement. <a href="https://github.com/noelmayele02-droid/assistant-ia">Voir le code sur GitHub</a> · <a href="/api/docs">Documentation de l'API</a></footer>
+<section class="panel" style="margin-top:18px">
+<h2>Assistant IA</h2><p class="sub">Résumez un texte, classez-le ou transformez-le en tâches. Vos textes sont envoyés au fournisseur IA configuré par l’administrateur.</p>
+<textarea id="aiText" style="min-height:150px" placeholder="Collez ici un texte à analyser…"></textarea>
+<div class="actions"><button id="summarize">Résumer</button><button id="classify">Classifier</button><button id="tasks">Générer des tâches</button></div>
+<p class="sub" id="aiStatus" aria-live="polite">L’assistant IA nécessite une clé serveur configurée.</p><pre id="aiOutput" style="min-height:120px">Le résultat IA apparaîtra ici…</pre>
+</section>
+<footer>FlowPilot est un projet open source en développement. <a href="https://github.com/noelmayele02-droid/assistant-ia">Voir le code sur GitHub</a> · <a href="/docs">Documentation de l'API</a></footer>
 </main><script>
 const editor=document.getElementById('workflow'), output=document.getElementById('output'), statusLine=document.getElementById('status');
 async function send(path,button){
@@ -42,4 +48,20 @@ async function send(path,button){
 }
 document.getElementById('validate').addEventListener('click',e=>send('/api/validate',e.currentTarget));
 document.getElementById('run').addEventListener('click',e=>send('/api/run',e.currentTarget));
+async function ai(path,button){
+ const text=document.getElementById('aiText').value;
+ const state=document.getElementById('aiStatus'), out=document.getElementById('aiOutput');
+ if(!text.trim()){state.textContent='Saisissez un texte avant de continuer.';return}
+ button.disabled=true;state.textContent='Analyse IA en cours…';
+ try{
+  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||'Erreur API');
+  state.textContent='Analyse terminée';out.textContent=JSON.stringify(data,null,2);
+ }catch(error){state.textContent='Service indisponible';out.textContent=error.message}
+ finally{button.disabled=false}
+}
+document.getElementById('summarize').addEventListener('click',e=>ai('/api/ai/summarize',e.currentTarget));
+document.getElementById('classify').addEventListener('click',e=>ai('/api/ai/classify',e.currentTarget));
+document.getElementById('tasks').addEventListener('click',e=>ai('/api/ai/tasks',e.currentTarget));
 </script></body></html>
