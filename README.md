@@ -67,6 +67,10 @@ python -m pip install -e ".[dev]"
 pytest
 ```
 
+## Optional AI assistant
+
+FlowPilot also provides an optional AI helper for summarization, classification, and task extraction. It uses an OpenAI-compatible API and requires an API key configured on the server or shell environment. See [AI assistant setup](docs/AI_ASSISTANT.md). The hosted web interface does not expose these AI tools yet.
+
 ## Roadmap
 
 See [GitHub issues](https://github.com/noelmayele02-droid/assistant-ia/issues) for planned improvements.
