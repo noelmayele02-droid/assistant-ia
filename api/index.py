@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field
 from typing import Literal
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -316,10 +316,7 @@ def scan_to_pdf(payload: dict):
     from reportlab.lib.enums import TA_LEFT
     from reportlab.lib.units import mm
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
-    from reportlab.pdfbase.ttfonts import TTFont
-    from reportlab.pdfbase import pdfmetrics
     from xml.sax.saxutils import escape
-    import io
     output = io.BytesIO()
     doc = SimpleDocTemplate(output, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
     styles = getSampleStyleSheet()
@@ -354,7 +351,6 @@ def ai_course_export(payload: CourseExportRequest):
     safe_title = "".join(ch for ch in course["title"] if ch.isalnum() or ch in " -_")[:70].strip() or "cours-flowpilot"
     if payload.format == "docx":
         from docx import Document
-        from docx.shared import Inches
         output = io.BytesIO()
         document = Document()
         document.add_heading(course["title"], 0)
@@ -392,7 +388,7 @@ def ai_course_export(payload: CourseExportRequest):
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from xml.sax.saxutils import escape
@@ -402,11 +398,14 @@ def ai_course_export(payload: CourseExportRequest):
     font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     if Path(font_path).exists():
-        pdfmetrics.registerFont(TTFont("FlowPilotSans", font_path))
-        styles["Normal"].fontName = "FlowPilotSans"
-        styles["Title"].fontName = "FlowPilotSans"
-        styles["Heading1"].fontName = "FlowPilotSans"
-        styles["Heading2"].fontName = "FlowPilotSans"
+        try:
+            pdfmetrics.registerFont(TTFont("FlowPilotSans", font_path))
+            styles["Normal"].fontName = "FlowPilotSans"
+            styles["Title"].fontName = "FlowPilotSans"
+            styles["Heading1"].fontName = "FlowPilotSans"
+            styles["Heading2"].fontName = "FlowPilotSans"
+        except Exception:
+            pass
     story = [Paragraph(escape(course["title"]), styles["Title"]), Spacer(1, 5*mm)]
     if course.get("subtitle"): story.append(Paragraph(escape(course["subtitle"]), styles["Heading2"]))
     story.append(Paragraph(escape(course.get("description", "")), styles["BodyText"]))
