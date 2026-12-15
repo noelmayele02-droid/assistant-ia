@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
+from typing import Literal
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -32,6 +33,15 @@ class RunRequest(BaseModel):
 
 class AITextRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=MAX_AI_TEXT_LENGTH)
+
+
+class ChatMessage(BaseModel):
+    role: Literal[\"user\", \"assistant\"]
+    content: str = Field(..., min_length=1, max_length=MAX_AI_TEXT_LENGTH)
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage] = Field(..., min_length=1, max_length=20)
 
 
 def get_ai_assistant() -> AIWorkflowAssistant:
@@ -143,6 +153,14 @@ def run(payload: RunRequest):
 @app.post("/api/execute")
 def execute(payload: RunRequest):
     return execute_workflow(payload)
+
+
+@app.post("/api/ai/chat")
+def ai_chat(payload: ChatRequest):
+    transcript = "\\n".join(
+        f"{message.role.upper()}: {message.content}" for message in payload.messages
+    )
+    return run_ai_tool("chat", transcript)
 
 
 @app.post("/api/ai/summarize")
