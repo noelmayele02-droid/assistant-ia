@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Literal
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,6 +49,19 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(..., min_length=1, max_length=20)
+
+
+class CourseExportRequest(BaseModel):
+    topic: str = Field(..., min_length=3, max_length=2000)
+    level: str = Field(default="Débutant", max_length=80)
+    audience: str = Field(default="Grand public", max_length=160)
+    duration: str = Field(default="4 semaines", max_length=80)
+    language: str = Field(default="français", max_length=40)
+    format: Literal["pdf", "docx"] = "pdf"
+
+
+class ImageGenerationRequest(BaseModel):
+    prompt: str = Field(..., min_length=3, max_length=4000)
 
 
 def get_ai_assistant() -> AIWorkflowAssistant:
@@ -319,6 +332,127 @@ def scan_to_pdf(payload: dict):
     safe_name = "flowpilot-scan.pdf"
     return Response(content=output.getvalue(), media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{safe_name}"'})
+
+
+
+@app.post("/api/ai/course/export")
+def ai_course_export(payload: CourseExportRequest):
+    """Generate a structured course and export it as a PDF or DOCX."""
+    try:
+        course = get_ai_assistant().generate_course(
+            payload.topic, level=payload.level, audience=payload.audience,
+            duration=payload.duration, language=payload.language,
+        )
+    except AIError as exc:
+        status = exc.status_code
+        if status in (401, 403, 404, 429):
+            raise HTTPException(status_code=503, detail=f"Service IA indisponible (fournisseur HTTP {status}).") from exc
+        raise HTTPException(status_code=502, detail="La création du cours a échoué. Réessayez.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    safe_title = "".join(ch for ch in course["title"] if ch.isalnum() or ch in " -_")[:70].strip() or "cours-flowpilot"
+    if payload.format == "docx":
+        from docx import Document
+        from docx.shared import Inches
+        output = io.BytesIO()
+        document = Document()
+        document.add_heading(course["title"], 0)
+        if course.get("subtitle"): document.add_paragraph(course["subtitle"], style="Subtitle")
+        document.add_paragraph(course.get("description", ""))
+        document.add_heading("Objectifs pédagogiques", level=1)
+        for item in course.get("learning_objectives", []): document.add_paragraph(str(item), style="List Bullet")
+        document.add_heading("Prérequis", level=1)
+        for item in course.get("prerequisites", []): document.add_paragraph(str(item), style="List Bullet")
+        for index, module in enumerate(course["modules"], 1):
+            document.add_heading(f"Module {index} — {module.get('title', 'Module')}", level=1)
+            for objective in module.get("objectives", []): document.add_paragraph(str(objective), style="List Bullet")
+            for lesson in module.get("lessons", []):
+                document.add_heading(str(lesson.get("title", "Leçon")), level=2)
+                document.add_paragraph(str(lesson.get("content", "")))
+                for example in lesson.get("examples", []): document.add_paragraph("Exemple : " + str(example), style="Quote")
+                for exercise in lesson.get("exercises", []): document.add_paragraph("Exercice : " + str(exercise), style="List Bullet")
+            if module.get("assessment"): document.add_paragraph("Évaluation : " + str(module["assessment"]))
+        if course.get("final_project"):
+            document.add_heading("Projet final", level=1); document.add_paragraph(str(course["final_project"]))
+        if course.get("quiz"):
+            document.add_heading("Quiz et corrigés", level=1)
+            for item in course["quiz"]:
+                document.add_paragraph("Question : " + str(item.get("question", "")))
+                document.add_paragraph("Réponse : " + str(item.get("answer", "")))
+                if item.get("explanation"): document.add_paragraph(str(item["explanation"]))
+        if course.get("glossary"):
+            document.add_heading("Glossaire", level=1)
+            for item in course["glossary"]: document.add_paragraph(f'{item.get("term", "")} : {item.get("definition", "")}')
+        document.save(output)
+        from fastapi.responses import Response
+        return Response(output.getvalue(), media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        headers={"Content-Disposition": f'attachment; filename="{safe_title}.docx"'})
+
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from xml.sax.saxutils import escape
+    output = io.BytesIO()
+    doc = SimpleDocTemplate(output, pagesize=A4, rightMargin=18*mm, leftMargin=18*mm, topMargin=18*mm, bottomMargin=18*mm)
+    styles = getSampleStyleSheet()
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    if Path(font_path).exists():
+        pdfmetrics.registerFont(TTFont("FlowPilotSans", font_path))
+        styles["Normal"].fontName = "FlowPilotSans"
+        styles["Title"].fontName = "FlowPilotSans"
+        styles["Heading1"].fontName = "FlowPilotSans"
+        styles["Heading2"].fontName = "FlowPilotSans"
+    story = [Paragraph(escape(course["title"]), styles["Title"]), Spacer(1, 5*mm)]
+    if course.get("subtitle"): story.append(Paragraph(escape(course["subtitle"]), styles["Heading2"]))
+    story.append(Paragraph(escape(course.get("description", "")), styles["BodyText"]))
+    def add_section(title, items):
+        story.append(Paragraph(escape(title), styles["Heading1"]))
+        for item in items or []: story.append(Paragraph("• " + escape(str(item)), styles["BodyText"]))
+    add_section("Objectifs pédagogiques", course.get("learning_objectives"))
+    add_section("Prérequis", course.get("prerequisites"))
+    for index, module in enumerate(course["modules"], 1):
+        story.append(Paragraph(escape(f'Module {index} — {module.get("title", "Module")}'), styles["Heading1"]))
+        add_section("Objectifs du module", module.get("objectives"))
+        for lesson in module.get("lessons", []):
+            story.append(Paragraph(escape(str(lesson.get("title", "Leçon"))), styles["Heading2"]))
+            story.append(Paragraph(escape(str(lesson.get("content", ""))).replace("\n", "<br/>"), styles["BodyText"]))
+            for example in lesson.get("examples", []): story.append(Paragraph("<b>Exemple :</b> " + escape(str(example)), styles["BodyText"]))
+            for exercise in lesson.get("exercises", []): story.append(Paragraph("<b>Exercice :</b> " + escape(str(exercise)), styles["BodyText"]))
+        if module.get("assessment"): story.append(Paragraph("<b>Évaluation :</b> " + escape(str(module["assessment"])), styles["BodyText"]))
+    if course.get("final_project"):
+        story.append(Paragraph("Projet final", styles["Heading1"])); story.append(Paragraph(escape(str(course["final_project"])), styles["BodyText"]))
+    if course.get("quiz"):
+        story.append(Paragraph("Quiz et corrigés", styles["Heading1"]))
+        for item in course["quiz"]:
+            story.append(Paragraph("<b>Question :</b> " + escape(str(item.get("question", ""))), styles["BodyText"]))
+            story.append(Paragraph("<b>Réponse :</b> " + escape(str(item.get("answer", ""))), styles["BodyText"]))
+            if item.get("explanation"): story.append(Paragraph(escape(str(item["explanation"])), styles["BodyText"]))
+    if course.get("glossary"):
+        story.append(Paragraph("Glossaire", styles["Heading1"]))
+        for item in course["glossary"]: story.append(Paragraph(escape(f'{item.get("term", "")} : {item.get("definition", "")}'), styles["BodyText"]))
+    doc.build(story)
+    from fastapi.responses import Response
+    return Response(output.getvalue(), media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{safe_title}.pdf"'})
+    
+
+@app.post("/api/ai/images/generate")
+def ai_generate_image(payload: ImageGenerationRequest):
+    """Generate an image using the configured OpenAI image provider."""
+    try:
+        result = get_ai_assistant().generate_image(payload.prompt)
+        return result
+    except AIError as exc:
+        if exc.status_code in (401, 403, 404, 429):
+            raise HTTPException(status_code=503, detail=f"Génération d’image indisponible (fournisseur HTTP {exc.status_code}).") from exc
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/ai/workflow")
