@@ -372,7 +372,7 @@ def test_course_generation_requests_output_budget_and_single_attempt(monkeypatch
 
     monkeypatch.setattr("flowpilot.ai.urllib.request.urlopen", fake_urlopen)
     assistant.generate_course("JavaScript", target_pages=20)
-    assert calls[0][0]["generationConfig"]["maxOutputTokens"] == 32000
+    assert calls[0][0]["generationConfig"]["maxOutputTokens"] == 18000
     assert calls[0][1] == assistant.timeout
 
 
