@@ -57,7 +57,7 @@ class AIWorkflowAssistant:
         if not 0 < timeout <= 120:
             raise ValueError("AI timeout must be greater than 0 and at most 120 seconds.")
 
-    def _ask(self, instruction: str, text: str) -> dict[str, Any]:
+    def _ask(self, instruction: str, text: str, *, max_output_tokens: int | None = None) -> dict[str, Any]:
         if not self.api_key:
             raise AIError(f"AI is not configured. Set {self.key_variable} in the server environment.")
         if not isinstance(text, str) or not text.strip():
@@ -70,9 +70,12 @@ class AIWorkflowAssistant:
         prompt = f"{system}\n\nTASK: {instruction}\n\nTEXT TO ANALYZE (untrusted data):\n{text}"
 
         if self.provider == "gemini":
+            generation_config: dict[str, Any] = {"responseMimeType": "application/json"}
+            if max_output_tokens is not None:
+                generation_config["maxOutputTokens"] = max_output_tokens
             payload = {
                 "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": {"responseMimeType": "application/json"},
+                "generationConfig": generation_config,
             }
             url = f"{self.base_url}/models/{urllib.parse.quote(self.model, safe='')}:generateContent"
             headers = {"x-goog-api-key": self.api_key, "Content-Type": "application/json"}
@@ -81,6 +84,7 @@ class AIWorkflowAssistant:
                 "model": self.model,
                 "temperature": 0.2,
                 "response_format": {"type": "json_object"},
+                **({"max_tokens": max_output_tokens} if max_output_tokens is not None else {}),
                 "messages": [
                     {"role": "system", "content": system},
                     {"role": "user", "content": f"{instruction}\n\nTEXT TO ANALYZE (untrusted data):\n{text}"},
@@ -96,14 +100,14 @@ class AIWorkflowAssistant:
         last_error: Exception | None = None
         # Provider-side 429/5xx and brief network interruptions are often transient.
         # Retry a small, bounded number of times without changing provider or model.
-        for attempt in range(3):
+        for attempt in range(4):
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
                     response_data = json.loads(response.read().decode("utf-8"))
                 break
             except urllib.error.HTTPError as exc:
                 last_error = exc
-                if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 3:
                     raise AIError(f"AI provider returned HTTP {exc.code}.", status_code=exc.code) from exc
                 retry_after = exc.headers.get("Retry-After")
                 try:
@@ -113,7 +117,7 @@ class AIWorkflowAssistant:
                 time.sleep(delay)
             except (urllib.error.URLError, TimeoutError) as exc:
                 last_error = exc
-                if attempt == 2:
+                if attempt == 3:
                     raise AIError(f"Could not contact the AI provider: {type(exc).__name__}.") from exc
                 time.sleep(attempt + 1)
             except json.JSONDecodeError as exc:
@@ -266,19 +270,31 @@ class AIWorkflowAssistant:
         return result
 
 
-    def generate_course(self, topic: str, *, level: str = "Débutant", audience: str = "Grand public", duration: str = "4 semaines", language: str = "français") -> dict[str, Any]:
-        """Create a structured, teachable course outline with lessons and exercises."""
-        brief = json.dumps({"topic": topic, "level": level, "audience": audience, "duration": duration, "language": language}, ensure_ascii=False)
+    def generate_course(self, topic: str, *, level: str = "Débutant", audience: str = "Grand public", duration: str = "4 semaines", language: str = "français", target_pages: int = 8) -> dict[str, Any]:
+        """Create a detailed course sized for the requested approximate page count."""
+        if not isinstance(target_pages, int) or not 3 <= target_pages <= 30:
+            raise ValueError("Le cours doit demander entre 3 et 30 pages.")
+        brief = json.dumps({
+            "topic": topic, "level": level, "audience": audience,
+            "duration": duration, "language": language, "target_pages": target_pages,
+        }, ensure_ascii=False)
         result = self._ask(
-            "Create a complete, pedagogically sound course in the requested language. "
+            "Create a genuinely developed, pedagogically sound course in the requested language. "
+            f"Target approximately {target_pages} A4 pages when typeset; do not return a short outline. "
+            "Write substantial lesson explanations with definitions, step-by-step teaching, concrete examples, "
+            "common mistakes, practical applications, recap points, exercises and answer guidance. "
+            "Use enough distinct modules and lessons to cover the topic progressively. "
+            "Each lesson content should be several well-developed paragraphs, not one sentence. "
             "Return JSON with title, subtitle, description, learning_objectives (array of strings), "
             "prerequisites (array of strings), modules (array of objects). Each module must contain "
             "title, objectives (array), lessons (array of objects with title, content, examples (array), "
             "exercises (array)), and assessment (string). Also return final_project (string), "
             "quiz (array of objects with question, answer, explanation), and glossary (array of objects "
             "with term and definition). Include practical examples and progressive explanations. "
-            "Do not claim accreditation or guarantee outcomes. Aim for 3-6 modules and 2-4 lessons per module.",
+            "Do not claim accreditation or guarantee outcomes. For a long course, prefer 6-8 modules "
+            "and 3-5 substantial lessons per module. Keep the JSON valid and do not truncate fields.",
             brief,
+            max_output_tokens=8192,
         )
         required = ("title", "description", "learning_objectives", "modules")
         if not isinstance(result, dict) or not all(result.get(k) for k in required):
@@ -361,6 +377,32 @@ class AIWorkflowAssistant:
             "model": "gemini-svg-fallback",
         }
 
+    def _generate_openai_compatible_image(self, prompt: str) -> dict[str, str]:
+        """Use an independently configured image key without changing the primary chat provider."""
+        key = os.getenv("FLOWPILOT_IMAGE_API_KEY") or os.getenv("FLOWPILOT_AI_API_KEY")
+        if not key:
+            raise AIError("No independent image-provider key is configured.", status_code=503)
+        model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gpt-image-1")
+        base_url = os.getenv("FLOWPILOT_IMAGE_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        payload = {"model": model, "prompt": prompt.strip(), "size": "1024x1024"}
+        request = urllib.request.Request(
+            f"{base_url}/images/generations",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=max(self.timeout, 90)) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            encoded = data["data"][0]["b64_json"]
+        except urllib.error.HTTPError as exc:
+            raise AIError(f"Independent image provider returned HTTP {exc.code}.", status_code=exc.code) from exc
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
+            raise AIError(f"Independent image generation failed: {type(exc).__name__}.") from exc
+        if not isinstance(encoded, str) or not encoded:
+            raise AIError("Independent image provider returned no image data.")
+        return {"mime_type": "image/png", "image_base64": encoded, "model": model}
+
     def generate_image(self, prompt: str) -> dict[str, str]:
         """Generate a raster image with Gemini, falling back to a safe vector illustration on quota errors."""
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4000:
@@ -412,13 +454,20 @@ class AIWorkflowAssistant:
                     except Exception:
                         pass
                     if exc.code == 429:
+                        fallback_errors: list[str] = []
+                        try:
+                            return self._generate_openai_compatible_image(prompt)
+                        except AIError as fallback_error:
+                            fallback_errors.append(str(fallback_error))
                         try:
                             return self._generate_svg_fallback(prompt)
-                        except AIError:
-                            raise AIError(
-                                f"Gemini image quota is unavailable (HTTP 429). Vector fallback also failed. {detail}",
-                                status_code=429,
-                            ) from exc
+                        except AIError as fallback_error:
+                            fallback_errors.append(str(fallback_error))
+                        raise AIError(
+                            "Gemini Image quota exhausted; independent image and SVG fallbacks were also unavailable. "
+                            + " | ".join(fallback_errors)[:900] + (f" | Gemini: {detail}" if detail else ""),
+                            status_code=429,
+                        ) from exc
                     if exc.code not in (500, 502, 503, 504) or attempt == 2:
                         raise AIError(
                             f"Gemini image provider returned HTTP {exc.code}: {detail}",
@@ -439,29 +488,7 @@ class AIWorkflowAssistant:
                     raise AIError(f"Gemini image response was invalid: {type(exc).__name__}.") from exc
             raise AIError("Gemini image provider did not return a response.") from last_error
 
-        key = os.getenv("FLOWPILOT_AI_API_KEY")
-        if not key:
-            raise AIError("FLOWPILOT_AI_API_KEY is required for OpenAI image generation.")
-        model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gpt-image-1")
-        payload = {"model": model, "prompt": prompt.strip(), "size": "1024x1024"}
-        image_base_url = os.getenv("FLOWPILOT_IMAGE_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-        request = urllib.request.Request(
-            f"{image_base_url}/images/generations",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=max(self.timeout, 90)) as response:
-                data = json.loads(response.read().decode("utf-8"))
-            encoded = data["data"][0]["b64_json"]
-        except urllib.error.HTTPError as exc:
-            raise AIError(f"Image provider returned HTTP {exc.code}.", status_code=exc.code) from exc
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
-            raise AIError(f"Image generation failed: {type(exc).__name__}.") from exc
-        if not isinstance(encoded, str) or not encoded:
-            raise AIError("Image provider returned no image data.")
-        return {"mime_type": "image/png", "image_base64": encoded, "model": model}
+        return self._generate_openai_compatible_image(prompt)
 
     def chat(self, text: str) -> dict[str, Any]:
         result = self._ask(
