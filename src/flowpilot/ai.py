@@ -6,6 +6,7 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
+import time
 from typing import Any
 
 
@@ -71,7 +72,7 @@ class AIWorkflowAssistant:
         if self.provider == "gemini":
             payload = {
                 "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
+                "generationConfig": {"responseMimeType": "application/json"},
             }
             url = f"{self.base_url}/models/{urllib.parse.quote(self.model, safe='')}:generateContent"
             headers = {"x-goog-api-key": self.api_key, "Content-Type": "application/json"}
@@ -91,13 +92,34 @@ class AIWorkflowAssistant:
         request = urllib.request.Request(
             url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST"
         )
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                response_data = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            raise AIError(f"AI provider returned HTTP {exc.code}.", status_code=exc.code) from exc
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            raise AIError(f"Could not contact the AI provider: {type(exc).__name__}.") from exc
+        response_data = None
+        last_error: Exception | None = None
+        # Provider-side 429/5xx and brief network interruptions are often transient.
+        # Retry a small, bounded number of times without changing provider or model.
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    response_data = json.loads(response.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                last_error = exc
+                if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                    raise AIError(f"AI provider returned HTTP {exc.code}.", status_code=exc.code) from exc
+                retry_after = exc.headers.get("Retry-After")
+                try:
+                    delay = min(max(float(retry_after), 0.5), 4.0) if retry_after else (attempt + 1)
+                except (TypeError, ValueError):
+                    delay = attempt + 1
+                time.sleep(delay)
+            except (urllib.error.URLError, TimeoutError) as exc:
+                last_error = exc
+                if attempt == 2:
+                    raise AIError(f"Could not contact the AI provider: {type(exc).__name__}.") from exc
+                time.sleep(attempt + 1)
+            except json.JSONDecodeError as exc:
+                raise AIError("AI provider returned invalid JSON.") from exc
+        if response_data is None:
+            raise AIError("AI provider did not return a response.") from last_error
 
         try:
             if self.provider == "gemini":
