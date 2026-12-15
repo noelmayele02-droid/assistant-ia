@@ -148,7 +148,7 @@ def test_ai_chat_passes_only_conversation_transcript_to_assistant(monkeypatch):
     ])
 
     assert index.ai_chat(payload) == {"reply": "Bonjour !"}
-    assert calls == [("chat", "USER: Bonjour\\nASSISTANT: Bonjour, comment aider ?\\nUSER: Aide-moi à planifier")]
+    assert calls == [("chat", "USER: Bonjour\nASSISTANT: Bonjour, comment aider ?\nUSER: Aide-moi à planifier")]
 
 
 def test_chat_request_rejects_system_role():
