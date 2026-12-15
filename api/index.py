@@ -316,7 +316,7 @@ def scan_to_pdf(payload: dict):
     from reportlab.lib.enums import TA_LEFT
     from reportlab.lib.units import mm
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
-    from reportlab.pdfbase.ttfonts import TTFont
+    from xml.sax.saxutils import escape
     output = io.BytesIO()
     doc = SimpleDocTemplate(output, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
     styles = getSampleStyleSheet()
