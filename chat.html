@@ -24,7 +24,7 @@
 @keyframes waveListen{to{transform:scaleY(1);opacity:1}}@keyframes waveSpeak{to{transform:scaleY(.95);opacity:1}}@keyframes waveThink{to{transform:scaleY(.55);opacity:.9}}@keyframes voicePulse{50%{opacity:.35;transform:scale(.75)}}
 @media(max-width:600px){.voice-stage{padding:0}.voice-panel{width:100%;min-height:100dvh;border-radius:0;border:0;padding:52px 22px 32px}.voice-wave{height:155px;gap:4px}.voice-wave span{width:5px}.voice-heading h2{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.voice-wave span,.voice-dot{animation:none!important;transform:scaleY(.5)!important}}
-</style></head><body>
+.generated-image-preview{display:block;max-width:min(100%,520px);max-height:520px;object-fit:contain;border:1px solid var(--line);border-radius:16px;margin-top:12px;background:#101426}.course-status{color:var(--mint)}</style></head><body>
 <div class="app"><aside class="side"><div class="brand"><div class="logo">✳</div><div>FlowPilot<small>INTELLIGENCE / 01</small></div></div><button class="new" id="newChat">＋ &nbsp; Nouvelle conversation</button><div class="section">HISTORIQUE RÉCENT</div><div class="history" id="history"><div class="empty">Vos conversations apparaîtront ici.</div></div><div class="side-foot">FlowPilot Intelligence<br>Un espace de réflexion, de création et d'exploration.<br><br><a href="/" style="color:#9eacd2">← Retour au studio</a></div></aside>
 <main class="main"><header class="top"><span class="model">✧ &nbsp; FlowPilot Intelligence</span><a href="/about.html">À propos ↗</a></header><section class="conversation" id="conversation" aria-live="polite"><div class="welcome" id="welcome"><div class="planet"></div><h1>Vos idées méritent<br><span style="background:linear-gradient(95deg,var(--mint),var(--cyan),var(--violet));background-clip:text;color:transparent">un nouvel horizon.</span></h1><p>Je suis le copilote de FlowPilot. Réfléchissez, écrivez, planifiez, comprenez un sujet ou transformez une idée en prochaines étapes concrètes.</p><div class="suggestions"><button class="suggestion" data-prompt="Aide-moi à clarifier cette idée et à identifier les meilleures pistes :"><span class="glyph">⌁</span><b>Explorer une idée</b><span>Clarifier, approfondir et découvrir de nouvelles pistes.</span></button><button class="suggestion" data-prompt="Aide-moi à organiser ce projet en étapes concrètes :"><span class="glyph">◈</span><b>Planifier un projet</b><span>Transformer un objectif en plan d'action réaliste.</span></button><button class="suggestion" data-prompt="Explique-moi ce sujet clairement, avec des exemples :"><span class="glyph">✳</span><b>Comprendre un sujet</b><span>Une explication structurée, accessible et utile.</span></button></div></div><div class="messages" id="messages"></div></section>
 <div class="composer-wrap"><form class="composer" id="chatForm"><textarea id="prompt" rows="2" placeholder="Écrivez votre message à FlowPilot Intelligence…" aria-label="Votre message"></textarea><div class="file-list" id="fileList"></div><div class="scan-tools"><label class="attach">📷 Scanner / appareil photo<input id="scanCamera" type="file" accept="image/*" capture="environment"></label><label class="attach">🖼 Ajouter des images<input id="scanImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><button class="attach" type="button" id="memoryToggle">🧠 Mémoire : désactivée</button><button class="attach" type="button" id="taskIdeas">✓ Extraire des tâches</button><button class="attach" type="button" id="createCourse">📚 Créer un cours PDF/DOCX</button><button class="attach" type="button" id="createImage">🎨 Générer une image</button></div><div class="scan-result" id="scanResult" aria-live="polite"><h3 id="scanTitle">Résultat du scan</h3><p id="scanExplanation"></p><label for="scanText" class="hint">Texte extrait (modifiable avant export PDF)</label><textarea id="scanText"></textarea><div class="scan-tools"><button class="attach" type="button" id="scanPdf">⬇ Créer le PDF</button><button class="attach" type="button" id="scanAsk">Demander à FlowPilot</button></div></div><div class="composer-bottom"><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center"><label class="attach">＋ Ajouter des fichiers<input id="attachments" type="file" multiple accept=".pdf,.docx,.txt,.md,.csv,.json"></label><button class="attach" type="button" id="dictate" aria-label="Dicter un message au micro">🎙 Dicter</button><button class="attach" type="button" id="voiceMode" aria-pressed="false">◉ Conversation vocale</button></div><span class="hint" id="voiceStatus" aria-live="polite">3 fichiers · 5 Mo chacun · Entrée pour envoyer</span><button class="send" id="send" aria-label="Envoyer le message">➤</button></div></form><div class="notice" id="notice">Les conversations sont conservées dans ce navigateur. PDF, DOCX, TXT, MD, CSV et JSON · 5 Mo maximum par fichier. Les fichiers sont analysés sans être stockés.</div></div></main></div>
@@ -97,12 +97,17 @@ $('createCourse').addEventListener('click',async()=>{
  const topic=$('prompt').value.trim()||window.prompt('Quel cours veux-tu créer ?');
  if(!topic)return;
  const format=(window.prompt('Format du cours : PDF ou DOCX','PDF')||'PDF').toLowerCase()==='docx'?'docx':'pdf';
- $('createCourse').disabled=true;$('notice').textContent='FlowPilot prépare le cours et génère le document…';
+ const pagesRaw=window.prompt('Nombre de pages souhaité (3 à 30)','8');
+ if(pagesRaw===null)return;
+ const targetPages=Math.max(3,Math.min(30,Number.parseInt(pagesRaw,10)||8));
+ $('createCourse').disabled=true;$('notice').textContent='FlowPilot prépare un cours détaillé d’environ '+targetPages+' pages…';
  try{
-  const response=await fetch('/api/ai/course/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,format,level:'Débutant',audience:'Apprenants',duration:'Adaptée au sujet',language:'français'})});
+  const response=await fetch('/api/ai/course/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,format,level:'Débutant',audience:'Apprenants',duration:'Adaptée au sujet',language:'français',target_pages:targetPages})});
   if(!response.ok){const e=await response.json();throw Error(e.detail||'Création du cours impossible')}
-  const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=format==='docx'?'cours-flowpilot.docx':'cours-flowpilot.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('notice').textContent='Cours créé. Le fichier a été téléchargé.';
+  const blob=await response.blob();if(!blob.size)throw Error('Le document généré est vide.');
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=format==='docx'?'cours-flowpilot.docx':'cours-flowpilot.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const actual=response.headers.get('X-FlowPilot-Page-Count');
+  $('notice').textContent='Cours téléchargé · objectif '+targetPages+' pages'+(actual&&actual!=='available-after-opening-in-Word'?' · PDF réel : '+actual+' pages':'')+'.';
  }catch(e){$('notice').textContent='Création du cours : '+e.message}
  finally{$('createCourse').disabled=false}
 });
@@ -113,9 +118,11 @@ $('createImage').addEventListener('click',async()=>{
  try{
   const response=await fetch('/api/ai/images/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
   const data=await response.json();if(!response.ok)throw Error(data.detail||'Génération impossible');
-  const blob=await (await fetch('data:'+data.mime_type+';base64,'+data.image_base64)).blob();
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;const extension=(data.mime_type||'image/png').split('/')[1]?.replace('svg+xml','svg')||'png';a.download='flowpilot-image.'+extension;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('notice').textContent='Image générée et téléchargée.';
+  const binary=atob(data.image_base64);const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const blob=new Blob([bytes],{type:data.mime_type||'image/png'});if(!blob.size)throw Error('Image vide renvoyée par le fournisseur.');
+  const url=URL.createObjectURL(blob);window.flowPilotLastImageUrl=url;window.flowPilotLastImageBlob=blob;
+  const a=document.createElement('a');a.href=url;const extension=(data.mime_type||'image/png').split('/')[1]?.replace('svg+xml','svg')||'png';a.download='flowpilot-image.'+extension;a.click();a.remove();
+  $('notice').textContent='Image créée ('+(data.model||'modèle image')+') et téléchargée. Elle est aussi disponible dans le prochain message.';
  }catch(e){$('notice').textContent='Génération d’image : '+e.message}
  finally{$('createImage').disabled=false}
 });
