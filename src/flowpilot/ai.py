@@ -57,7 +57,7 @@ class AIWorkflowAssistant:
         if not 0 < timeout <= 120:
             raise ValueError("AI timeout must be greater than 0 and at most 120 seconds.")
 
-    def _ask(self, instruction: str, text: str, *, max_output_tokens: int | None = None) -> dict[str, Any]:
+    def _ask(self, instruction: str, text: str, *, max_output_tokens: int | None = None, max_attempts: int = 2) -> dict[str, Any]:
         if not self.api_key:
             raise AIError(f"AI is not configured. Set {self.key_variable} in the server environment.")
         if not isinstance(text, str) or not text.strip():
@@ -100,14 +100,14 @@ class AIWorkflowAssistant:
         last_error: Exception | None = None
         # Provider-side 429/5xx and brief network interruptions are often transient.
         # Retry a small, bounded number of times without changing provider or model.
-        for attempt in range(4):
+        for attempt in range(max_attempts):
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
                     response_data = json.loads(response.read().decode("utf-8"))
                 break
             except urllib.error.HTTPError as exc:
                 last_error = exc
-                if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 3:
+                if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == max_attempts - 1:
                     raise AIError(f"AI provider returned HTTP {exc.code}.", status_code=exc.code) from exc
                 retry_after = exc.headers.get("Retry-After")
                 try:
@@ -117,7 +117,7 @@ class AIWorkflowAssistant:
                 time.sleep(delay)
             except (urllib.error.URLError, TimeoutError) as exc:
                 last_error = exc
-                if attempt == 3:
+                if attempt == max_attempts - 1:
                     raise AIError(f"Could not contact the AI provider: {type(exc).__name__}.") from exc
                 time.sleep(attempt + 1)
             except json.JSONDecodeError as exc:
@@ -295,6 +295,7 @@ class AIWorkflowAssistant:
             "and 3-5 substantial lessons per module. Keep the JSON valid and do not truncate fields.",
             brief,
             max_output_tokens=min(65536, target_pages * 1600),
+            max_attempts=1,
         )
         required = ("title", "description", "learning_objectives", "modules")
         if not isinstance(result, dict) or not all(result.get(k) for k in required):
