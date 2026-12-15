@@ -157,4 +157,4 @@ def test_chat_request_rejects_system_role():
 
 
 def test_chat_page_is_served():
-    assert "FlowPilot Intelligence" in index.chat_page()
+    assert b"FlowPilot Intelligence" in index.chat_page().body
