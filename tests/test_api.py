@@ -1,0 +1,128 @@
+"""API contract tests for FlowPilot's public FastAPI endpoints.
+
+These tests call the route functions directly, so they do not need a live
+server, network access, provider credentials, or an HTTP test-client extra.
+"""
+from fastapi import HTTPException
+import pytest
+
+from api import index
+
+
+VALID_WORKFLOW = {
+    "name": "welcome-flow",
+    "inputs": {"customer": {"name": "Alex", "plan": "Pro"}},
+    "steps": [
+        {"id": "welcome", "type": "log", "message": "Bienvenue {{ customer.name }} !"},
+        {"id": "set_status", "type": "set", "key": "account_status", "value": "active"},
+        {"id": "finish", "type": "log", "message": "Compte {{ account_status }}"},
+    ],
+}
+
+
+def test_health_reports_safe_defaults(monkeypatch):
+    monkeypatch.delenv("FLOWPILOT_LIVE_EXECUTION_ENABLED", raising=False)
+    monkeypatch.delenv("FLOWPILOT_HTTP_ALLOWLIST", raising=False)
+
+    result = index.health()
+
+    assert result["ok"] is True
+    assert result["version"] == index.VERSION
+    assert result["capabilities"]["workflow_validation"] is True
+    assert result["capabilities"]["dry_run"] is True
+    assert result["capabilities"]["live_http_execution"] is False
+    assert result["capabilities"]["http_allowlist_configured"] is False
+
+
+def test_validate_returns_workflow_metadata():
+    result = index.validate(index.RunRequest(workflow=VALID_WORKFLOW))
+
+    assert result == {
+        "valid": True,
+        "workflow": "welcome-flow",
+        "steps": 3,
+        "version": index.VERSION,
+    }
+
+
+def test_validate_rejects_invalid_workflow():
+    payload = index.RunRequest(workflow={
+        "name": "invalid",
+        "steps": [{"id": "unsafe", "type": "shell", "command": "echo nope"}],
+    })
+
+    with pytest.raises(HTTPException) as exc:
+        index.validate(payload)
+
+    assert exc.value.status_code == 422
+    assert "Unsupported step type" in exc.value.detail
+
+
+def test_execute_defaults_to_dry_run_and_returns_context():
+    result = index.execute_workflow(index.RunRequest(workflow=VALID_WORKFLOW))
+
+    assert result["status"] == "dry-run"
+    assert result["mode"] == "simulation"
+    assert result["steps_completed"] == 3
+    assert result["logs"] == ["Bienvenue Alex !", "Compte active"]
+    assert result["context"]["account_status"] == "active"
+
+
+def test_live_execution_is_blocked_by_default(monkeypatch):
+    monkeypatch.delenv("FLOWPILOT_LIVE_EXECUTION_ENABLED", raising=False)
+
+    with pytest.raises(HTTPException) as exc:
+        index.execute_workflow(index.RunRequest(workflow=VALID_WORKFLOW, dry_run=False))
+
+    assert exc.value.status_code == 403
+    assert "disabled by the administrator" in exc.value.detail
+
+
+def test_live_execution_requires_explicit_confirmation(monkeypatch):
+    monkeypatch.setenv("FLOWPILOT_LIVE_EXECUTION_ENABLED", "true")
+    monkeypatch.setenv("FLOWPILOT_HTTP_ALLOWLIST", "hooks.example.com")
+
+    with pytest.raises(HTTPException) as exc:
+        index.execute_workflow(index.RunRequest(workflow=VALID_WORKFLOW, dry_run=False))
+
+    assert exc.value.status_code == 400
+    assert "confirmation" in exc.value.detail.lower()
+
+
+def test_legacy_run_endpoint_always_simulates(monkeypatch):
+    monkeypatch.setenv("FLOWPILOT_LIVE_EXECUTION_ENABLED", "true")
+
+    result = index.run(index.RunRequest(
+        workflow=VALID_WORKFLOW,
+        dry_run=False,
+        confirmation="EXECUTE",
+    ))
+
+    assert result["status"] == "dry-run"
+    assert result["mode"] == "simulation"
+
+
+@pytest.mark.parametrize(
+    ("route", "method", "expected"),
+    [
+        (index.ai_summarize, "summarize", {"summary": "Brief", "key_points": ["One point"]}),
+        (index.ai_classify, "classify", {"category": "support", "confidence": 0.9, "reason": "A support request"}),
+        (index.ai_tasks, "generate_tasks", {"tasks": []}),
+    ],
+)
+def test_ai_routes_delegate_to_the_expected_tool(monkeypatch, route, method, expected):
+    calls = []
+
+    def fake_run_ai_tool(actual_method, text):
+        calls.append((actual_method, text))
+        return expected
+
+    monkeypatch.setattr(index, "run_ai_tool", fake_run_ai_tool)
+
+    assert route(index.AITextRequest(text="Analyze this")) == expected
+    assert calls == [(method, "Analyze this")]
+
+
+def test_ai_request_rejects_empty_text():
+    with pytest.raises(Exception):
+        index.AITextRequest(text="")
