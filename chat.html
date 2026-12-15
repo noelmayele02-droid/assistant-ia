@@ -111,20 +111,10 @@ $('createCourse').addEventListener('click',async()=>{
  }catch(e){$('notice').textContent='Création du cours : '+e.message}
  finally{$('createCourse').disabled=false}
 });
-$('createImage').addEventListener('click',async()=>{
+$('createImage').addEventListener('click',()=>{
  const prompt=$('prompt').value.trim()||window.prompt('Décris l’image à créer :');
  if(!prompt)return;
- $('createImage').disabled=true;$('notice').textContent='FlowPilot génère ton image…';
- try{
-  const response=await fetch('/api/ai/images/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
-  const data=await response.json();if(!response.ok)throw Error(data.detail||'Génération impossible');
-  const binary=atob(data.image_base64);const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-  const blob=new Blob([bytes],{type:data.mime_type||'image/png'});if(!blob.size)throw Error('Image vide renvoyée par le fournisseur.');
-  const url=URL.createObjectURL(blob);window.flowPilotLastImageUrl=url;window.flowPilotLastImageBlob=blob;
-  const a=document.createElement('a');a.href=url;const extension=(data.mime_type||'image/png').split('/')[1]?.replace('svg+xml','svg')||'png';a.download='flowpilot-image.'+extension;a.click();a.remove();
-  $('notice').textContent='Image créée ('+(data.model||'modèle image')+') et téléchargée. Elle est aussi disponible dans le prochain message.';
- }catch(e){$('notice').textContent='Génération d’image : '+e.message}
- finally{$('createImage').disabled=false}
+ sendMessage('Génère une image de '+prompt);
 });
 
 const voiceState={recognition:null,mode:false,dictating:false,pending:"",timer:null};
