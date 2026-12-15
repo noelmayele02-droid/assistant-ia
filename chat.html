@@ -69,7 +69,7 @@ if(courseIntent){
  const data=await response.json();if(!response.ok)throw Error(data.detail||'Génération d’image impossible');
  const binary=atob(data.image_base64);const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
  const blob=new Blob([bytes],{type:data.mime_type||'image/png'});if(!blob.size)throw Error('Le fournisseur a renvoyé une image vide.');
- const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='flowpilot-image.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;const extension=(data.mime_type||'image/png').split('/')[1]?.replace('svg+xml','svg')||'png';a.download='flowpilot-image.'+extension;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  answer='Ton image a été générée. Le téléchargement vient de commencer.';
 }else{
  const formData=new FormData();formData.append('messages',JSON.stringify(chat.messages.slice(-20).map(m=>({role:m.role,content:m.content.replace(/\n\nPièces jointes : [^\n]+$/,'')}))));fileSnapshot.forEach(file=>formData.append('files',file,file.name));const endpoint=fileSnapshot.length?'/api/ai/chat-with-files':'/api/ai/chat';const response=await fetch(endpoint,{method:'POST',body:fileSnapshot.length?formData:JSON.stringify({messages:chat.messages.slice(-20)}),headers:fileSnapshot.length?{}:{'Content-Type':'application/json'}});const data=await response.json();if(!response.ok)throw Error(data.detail||'Le copilote est momentanément indisponible.');answer=String(data.reply||'Je n’ai pas pu produire de réponse.');
@@ -109,7 +109,7 @@ $('createImage').addEventListener('click',async()=>{
   const response=await fetch('/api/ai/images/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
   const data=await response.json();if(!response.ok)throw Error(data.detail||'Génération impossible');
   const blob=await (await fetch('data:'+data.mime_type+';base64,'+data.image_base64)).blob();
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='flowpilot-image.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;const extension=(data.mime_type||'image/png').split('/')[1]?.replace('svg+xml','svg')||'png';a.download='flowpilot-image.'+extension;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   $('notice').textContent='Image générée et téléchargée.';
  }catch(e){$('notice').textContent='Génération d’image : '+e.message}
  finally{$('createImage').disabled=false}
