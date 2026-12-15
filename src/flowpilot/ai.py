@@ -294,7 +294,7 @@ class AIWorkflowAssistant:
             "Do not claim accreditation or guarantee outcomes. For a long course, prefer 6-8 modules "
             "and 3-5 substantial lessons per module. Keep the JSON valid and do not truncate fields.",
             brief,
-            max_output_tokens=8192,
+            max_output_tokens=min(65536, target_pages * 1600),
         )
         required = ("title", "description", "learning_objectives", "modules")
         if not isinstance(result, dict) or not all(result.get(k) for k in required):
@@ -453,7 +453,7 @@ class AIWorkflowAssistant:
                         detail = exc.read().decode("utf-8", errors="replace")[:1200]
                     except Exception:
                         pass
-                    if exc.code == 429:
+                    if exc.code in (401, 403, 404, 429):
                         fallback_errors: list[str] = []
                         try:
                             return self._generate_openai_compatible_image(prompt)
