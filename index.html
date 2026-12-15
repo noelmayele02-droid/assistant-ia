@@ -173,6 +173,24 @@ button.ghost{border-color:rgba(159,178,255,.2)}
 @media(max-width:600px){.hero{padding:48px 0 38px}.hero .eyebrow{font-size:9px;letter-spacing:1.5px}.hero h1{font-size:clamp(52px,13vw,72px);letter-spacing:-.075em;margin:22px 0 19px}.hero p{font-size:14px;line-height:1.8}.hero-actions{display:grid;grid-template-columns:1fr;gap:10px}.hero-actions button{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.hero h1 .gradient{animation:none}}
 
+
+/* Prevent the hero gradient from painting a rectangular block in Chromium/WebKit */
+.hero h1 .gradient{
+  display:inline;
+  padding:0;
+  color:#a9eaff;
+  -webkit-text-fill-color:transparent;
+  background-image:linear-gradient(100deg,#d3ffb0 0%,#8be8ff 38%,#b5a2ff 72%,#ff9bdc 100%);
+  background-repeat:no-repeat;
+  background-size:220% 100%;
+  background-clip:text!important;
+  -webkit-background-clip:text!important;
+  filter:none;
+}
+@supports not (-webkit-background-clip:text){
+  .hero h1 .gradient{color:#a9eaff;background:none}
+}
+
 </style></head><body><main class="shell">
 <header class="nav"><div class="brand"><span class="logo">✳</span><span>FlowPilot<br><small>AUTOMATION STUDIO</small></span></div><div class="navright"><button class="ghost command-trigger" id="openCommand" aria-label="Ouvrir la palette de commandes">⌘ K · COMMANDES</button><span class="chip" id="apiBadge"><i class="pulse"></i> API en connexion</span><span class="chip neutral" id="version">v—</span></div></header>
 <section class="hero"><canvas class="signal-canvas" id="signalCanvas" aria-hidden="true"></canvas><div class="hero-copy"><div class="eyebrow">✦ FLOWPILOT / CONTROL PLANE · 2026</div><div class="eyebrow" style="margin-top:13px">Intelligence en mouvement · Contrôle absolu</div><h1>Make work<br><span class="gradient">flow.</span></h1><p>Le cockpit où vos idées deviennent des automatisations maîtrisées. Concevez vos workflows, visualisez chaque étape et laissez l'IA transformer le chaos en actions claires.</p><div class="hero-actions"><button onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Ouvrir le studio ↘</button><button class="ghost" onclick="document.getElementById('copilot').scrollIntoView({behavior:'smooth'})">Explorer le copilote ✧</button></div></div><div class="hero-visual" aria-hidden="true"><div class="orb"></div><div class="orbit"></div><div class="orbit two"></div><div class="core">✳</div><span class="orbit-label ol1">01 / DESIGN</span><span class="orbit-label ol2">02 / AUTOMATE</span><span class="orbit-label ol3">03 / CONTROL</span></div></section>
