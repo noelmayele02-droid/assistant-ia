@@ -37,7 +37,7 @@ class AITextRequest(BaseModel):
 
 
 class ChatMessage(BaseModel):
-    role: Literal[\"user\", \"assistant\"]
+    role: Literal["user", "assistant"]
     content: str = Field(..., min_length=1, max_length=MAX_AI_TEXT_LENGTH)
 
 
@@ -165,7 +165,7 @@ def execute(payload: RunRequest):
 
 @app.post("/api/ai/chat")
 def ai_chat(payload: ChatRequest):
-    transcript = "\\n".join(
+    transcript = "\n".join(
         f"{message.role.upper()}: {message.content}" for message in payload.messages
     )
     return run_ai_tool("chat", transcript)
