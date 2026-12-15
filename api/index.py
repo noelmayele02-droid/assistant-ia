@@ -19,6 +19,7 @@ app = FastAPI(
     version=VERSION,
 )
 INDEX = ROOT / "index.html"
+ABOUT = ROOT / "about.html"
 MAX_AI_TEXT_LENGTH = 12000
 engine = WorkflowEngine()
 
@@ -98,6 +99,13 @@ def home():
     if not INDEX.exists():
         return HTMLResponse("<h1>FlowPilot</h1><p>Interface file missing.</p>", status_code=500)
     return HTMLResponse(INDEX.read_text(encoding="utf-8"))
+
+
+@app.get("/about.html", response_class=HTMLResponse)
+def about():
+    if not ABOUT.exists():
+        return HTMLResponse("<h1>About page unavailable.</h1>", status_code=500)
+    return HTMLResponse(ABOUT.read_text(encoding="utf-8"))
 
 
 @app.get("/api/health")
