@@ -383,7 +383,7 @@ class AIWorkflowAssistant:
         key = os.getenv("FLOWPILOT_IMAGE_API_KEY") or os.getenv("FLOWPILOT_AI_API_KEY")
         if not key:
             raise AIError("No independent image-provider key is configured.", status_code=503)
-        model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gpt-image-1")
+        model = os.getenv("FLOWPILOT_IMAGE_OPENAI_MODEL", "gpt-image-1")
         base_url = os.getenv("FLOWPILOT_IMAGE_BASE_URL", "https://api.openai.com/v1").rstrip("/")
         payload = {"model": model, "prompt": prompt.strip(), "size": "1024x1024"}
         request = urllib.request.Request(
@@ -467,7 +467,7 @@ class AIWorkflowAssistant:
                         raise AIError(
                             "Gemini Image quota exhausted; independent image and SVG fallbacks were also unavailable. "
                             + " | ".join(fallback_errors)[:900] + (f" | Gemini: {detail}" if detail else ""),
-                            status_code=429,
+                            status_code=exc.code,
                         ) from exc
                     if exc.code not in (500, 502, 503, 504) or attempt == 2:
                         raise AIError(
