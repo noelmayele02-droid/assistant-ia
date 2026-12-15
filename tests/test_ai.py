@@ -78,3 +78,20 @@ def test_rejects_empty_text_before_network_call():
 def test_timeout_must_be_bounded():
     with pytest.raises(ValueError, match="timeout"):
         AIWorkflowAssistant(api_key="test-key", timeout=500)
+
+
+
+def test_generate_workflow_returns_structured_safe_workflow():
+    assistant = AIWorkflowAssistant(api_key="test-key")
+    expected = {"workflow": {"name": "Daily digest", "inputs": {}, "steps": [{"id": "start", "type": "log", "message": "Prepare digest"}]}, "explanation": "A simple local workflow.", "warnings": ["No external action is executed."]}
+    with patch("flowpilot.ai.urllib.request.urlopen", return_value=gemini_response(expected)):
+        result = assistant.generate_workflow("Create a daily digest workflow.")
+    assert result == expected
+
+
+def test_generate_workflow_rejects_invalid_schema():
+    assistant = AIWorkflowAssistant(api_key="test-key")
+    invalid = {"workflow": [], "explanation": "bad", "warnings": []}
+    with patch("flowpilot.ai.urllib.request.urlopen", return_value=gemini_response(invalid)):
+        with pytest.raises(AIError, match="invalid schema"):
+            assistant.generate_workflow("Make a workflow.")
