@@ -209,3 +209,83 @@ def test_ai_workflow_route_rejects_invalid_generated_workflow(monkeypatch):
     with pytest.raises(HTTPException) as exc:
         index.ai_workflow(index.AITextRequest(text="Run a shell command"))
     assert exc.value.status_code == 502
+
+
+COURSE_FIXTURE = {
+    "title": "Bases de JavaScript",
+    "subtitle": "Un cours pratique",
+    "description": "Apprendre les fondamentaux.",
+    "learning_objectives": ["Écrire des variables", "Créer des fonctions"],
+    "prerequisites": ["Savoir utiliser un navigateur"],
+    "modules": [{
+        "title": "Premiers pas",
+        "objectives": ["Comprendre les variables"],
+        "lessons": [{
+            "title": "Les variables",
+            "content": "Une variable stocke une valeur.",
+            "examples": ["const nom = 'Ada';"],
+            "exercises": ["Déclare une variable age."]
+        }],
+        "assessment": "Expliquer let et const."
+    }],
+    "final_project": "Créer un petit carnet de contacts.",
+    "quiz": [{"question": "À quoi sert const ?", "answer": "Déclarer une liaison constante.", "explanation": "Sa réaffectation est interdite."}],
+    "glossary": [{"term": "Variable", "definition": "Espace nommé contenant une valeur."}]
+}
+
+
+def test_course_export_pdf_returns_real_pdf(monkeypatch):
+    class FakeAssistant:
+        def generate_course(self, *args, **kwargs):
+            return COURSE_FIXTURE
+    monkeypatch.setattr(index, "get_ai_assistant", FakeAssistant)
+    response = index.ai_course_export(index.CourseExportRequest(topic="JavaScript", format="pdf"))
+    assert response.media_type == "application/pdf"
+    assert response.body.startswith(b"%PDF-")
+
+
+def test_course_export_docx_returns_real_docx(monkeypatch):
+    class FakeAssistant:
+        def generate_course(self, *args, **kwargs):
+            return COURSE_FIXTURE
+    monkeypatch.setattr(index, "get_ai_assistant", FakeAssistant)
+    response = index.ai_course_export(index.CourseExportRequest(topic="JavaScript", format="docx"))
+    assert response.media_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    assert response.body.startswith(b"PK")
+
+
+def test_image_generation_route_delegates_to_image_provider(monkeypatch):
+    class FakeAssistant:
+        def generate_image(self, prompt):
+            assert prompt == "Un paysage de montagne au lever du soleil"
+            return {"mime_type": "image/png", "image_base64": "aGVsbG8=", "model": "test-image"}
+    monkeypatch.setattr(index, "get_ai_assistant", FakeAssistant)
+    result = index.ai_generate_image(index.ImageGenerationRequest(prompt="Un paysage de montagne au lever du soleil"))
+    assert result["mime_type"] == "image/png"
+    assert result["image_base64"] == "aGVsbG8="
+
+
+def test_image_generation_is_independent_from_gemini_provider(monkeypatch):
+    import base64
+    import json
+    from types import SimpleNamespace
+    from flowpilot.ai import AIWorkflowAssistant
+    calls = []
+    class FakeResponse:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self):
+            return json.dumps({"data": [{"b64_json": base64.b64encode(b"png-bytes").decode()}]}).encode()
+    def fake_urlopen(request, timeout):
+        calls.append(request)
+        return FakeResponse()
+    monkeypatch.setenv("FLOWPILOT_AI_PROVIDER", "gemini")
+    monkeypatch.setenv("FLOWPILOT_GEMINI_API_KEY", "gemini-test-key")
+    monkeypatch.setenv("FLOWPILOT_AI_API_KEY", "openai-image-test-key")
+    monkeypatch.setattr("flowpilot.ai.urllib.request.urlopen", fake_urlopen)
+    assistant = AIWorkflowAssistant()
+    result = assistant.generate_image("A small blue robot")
+    assert assistant.provider == "gemini"
+    assert result["image_base64"] == base64.b64encode(b"png-bytes").decode()
+    assert calls[0].full_url == "https://api.openai.com/v1/images/generations"
+    assert calls[0].headers["Authorization"] == "Bearer openai-image-test-key"
