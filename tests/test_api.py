@@ -3,10 +3,15 @@
 These tests call the route functions directly, so they do not need a live
 server, network access, provider credentials, or an HTTP test-client extra.
 """
+from pathlib import Path
+import sys
+
 from fastapi import HTTPException
 import pytest
 
-from api import index
+# The Vercel entrypoint is api/index.py, not an importable api package.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "api"))
+import index  # noqa: E402
 
 
 VALID_WORKFLOW = {
