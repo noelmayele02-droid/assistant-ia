@@ -304,6 +304,73 @@ main{position:relative;z-index:1}
 @media(max-width:560px){.hero{min-height:0;padding-top:78px;padding-bottom:65px}.hero h1{font-size:clamp(65px,15vw,94px)}.hero:after{right:-2%;top:7%;font-size:140px}.fp-atelier{padding:20px 15px}.fp-atelier-head{gap:10px}.fp-atelier-stamp{width:52px;height:52px;font-size:15px}.fp-canvas{padding:13px;min-height:250px}.fp-flow{gap:8px}.fp-node{min-width:calc(50% - 8px);max-width:none;flex:1;padding:12px 10px}.fp-connector{width:12px;flex-basis:12px}.fp-inspector{display:block}.fp-atelier-foot{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.fp-node{transition:none}}
 
+
+/* ━━━ CELESTIAL OBSERVATORY / FLOWPILOT ━━━ */
+:root{--fp-gold:#e9cf91;--fp-cyan:#8ff2e5;--fp-violet:#aaa2ff}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background-image:radial-gradient(ellipse at 12% 8%,rgba(94,66,143,.2),transparent 33%),radial-gradient(ellipse at 86% 28%,rgba(25,139,145,.13),transparent 31%),radial-gradient(ellipse at 55% 85%,rgba(88,64,127,.1),transparent 36%),linear-gradient(180deg,#070911,#090c16 55%,#080a12)}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;background-image:radial-gradient(1px 1px at 12% 17%,#e9cf91 55%,transparent 100%),radial-gradient(1px 1px at 74% 32%,#8ff2e5 55%,transparent 100%),radial-gradient(1px 1px at 41% 71%,#aaa2ff 55%,transparent 100%),radial-gradient(1px 1px at 88% 83%,#e9cf91 55%,transparent 100%);background-size:190px 190px,260px 260px,310px 310px,370px 370px}
+main{position:relative;z-index:1}
+.hero:after{content:"𓂀";font-family:serif;position:absolute;right:3%;top:12%;font-size:clamp(150px,26vw,360px);line-height:1;color:rgba(233,207,145,.035);pointer-events:none;text-shadow:0 0 90px rgba(143,242,229,.1)}
+.hero h1 .gradient{background-image:linear-gradient(105deg,#f4e4bc 0%,#8ff2e5 38%,#aaa2ff 72%,#f2c7a6 100%);background-size:180% 100%}
+.showcase{margin-top:22px}
+.showcase-head{align-items:flex-end}
+.showcase-kicker,.story-index{color:#e9cf91}
+.showcase-title{font-size:clamp(32px,5vw,58px);letter-spacing:-.075em;line-height:.96}
+.carousel-shell{border-radius:7px 30px 7px 30px;border-color:rgba(233,207,145,.22);box-shadow:0 35px 110px rgba(0,0,0,.32),0 0 70px rgba(143,242,229,.045)}
+.story-slide{min-height:clamp(340px,48vw,560px)}
+.story-slide:after{background:linear-gradient(90deg,rgba(4,7,17,.95),rgba(4,7,17,.66) 43%,rgba(4,7,17,.06)),linear-gradient(0deg,rgba(4,7,17,.42),transparent 55%)}
+.story-content h3{font-size:clamp(36px,6vw,72px);letter-spacing:-.085em;line-height:.92}
+.story-content a{color:#e9cf91;border-color:rgba(233,207,145,.55)}
+.carousel-arrow{border-radius:5px 15px 5px 15px;border-color:rgba(233,207,145,.26)}
+.carousel-dot[aria-current="true"]{background:linear-gradient(90deg,#e9cf91,#8ff2e5)}
+.gallery-head{margin-top:38px}
+.gallery-head span{color:#b4a77e}
+.image-gallery{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.gallery-tile,.gallery-tile:first-child{grid-column:span 3;height:clamp(150px,18vw,225px);border-radius:5px 20px 5px 20px;border-color:rgba(233,207,145,.2)}
+.gallery-tile:first-child,.gallery-tile:nth-child(4){grid-column:span 6;height:clamp(180px,23vw,270px)}
+.gallery-tile img{filter:saturate(.76) brightness(.78)}
+.gallery-tile:hover img{filter:saturate(1.12) brightness(1.06)}
+.gallery-caption{font-size:11px;letter-spacing:.3px}
+.gallery-caption small{letter-spacing:1.2px;color:#e9cf91}
+.fp-atelier{border-radius:5px 30px 5px 30px;border-color:rgba(233,207,145,.3);background:radial-gradient(ellipse at 50% 42%,rgba(58,91,117,.2),transparent 45%),radial-gradient(ellipse at 50% 0%,rgba(128,91,165,.2),transparent 58%),linear-gradient(145deg,rgba(20,21,35,.98),rgba(6,11,22,.99));box-shadow:0 38px 120px rgba(0,0,0,.34),0 0 70px rgba(143,242,229,.035),inset 0 1px 0 rgba(255,255,255,.06)}
+.fp-atelier:before{inset:12px;border:1px solid rgba(233,207,145,.09);background:repeating-linear-gradient(135deg,transparent 0 36px,rgba(233,207,145,.018) 37px,transparent 38px 74px)}
+.fp-atelier-kicker{color:#e9cf91;letter-spacing:2.6px}
+.fp-atelier h2{font-size:clamp(42px,6vw,78px);letter-spacing:-.09em}
+.fp-atelier-stamp{border-color:rgba(233,207,145,.5);color:#e9cf91;box-shadow:0 0 65px rgba(233,207,145,.1),inset 0 0 25px rgba(233,207,145,.07)}
+.fp-builder{grid-template-columns:minmax(0,1fr) 260px;gap:16px}
+.fp-canvas{min-height:440px;padding:0;border:1px solid rgba(143,242,229,.2);background-color:rgba(3,8,17,.88);background-image:radial-gradient(ellipse at 50% 50%,rgba(45,99,112,.18),transparent 48%),linear-gradient(rgba(143,242,229,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(143,242,229,.035) 1px,transparent 1px);background-size:auto,34px 34px,34px 34px;box-shadow:inset 0 0 90px rgba(0,0,0,.35)}
+.fp-canvas:after{content:"𓂀     ◈     △     ✳";right:18px;bottom:15px;color:rgba(233,207,145,.23);font-size:20px;letter-spacing:14px}
+.fp-canvas-hud{position:absolute;z-index:3;top:15px;left:17px;right:17px;display:flex;justify-content:space-between;gap:10px;color:#8da2b4;font:9px var(--mono);letter-spacing:1.4px;text-transform:uppercase;pointer-events:none}
+.fp-canvas-hud strong{color:#a7f2dc;font-weight:500}
+.fp-canvas-hud span:last-child{color:#d9c18e}
+.fp-flow{position:absolute;inset:0;display:block;min-height:0}
+.fp-orbit-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fp-orbit-svg ellipse{fill:none;stroke:rgba(143,242,229,.16);stroke-width:1;stroke-dasharray:3 10}
+.fp-orbit-svg .orbit-inner{stroke:rgba(233,207,145,.14);stroke-dasharray:1 8}
+.fp-orbit-svg line{stroke:rgba(143,242,229,.32);stroke-width:1.3}
+.fp-orbit-svg .orbit-link{stroke:rgba(233,207,145,.44);stroke-dasharray:4 7}
+.fp-orbit-svg circle{fill:#8ff2e5;filter:drop-shadow(0 0 5px #8ff2e5)}
+.fp-orbit-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;display:grid;place-items:center;border:1px solid rgba(233,207,145,.55);border-radius:50%;background:radial-gradient(circle,rgba(143,242,229,.16),rgba(8,15,28,.97) 68%);color:#e9cf91;font:32px serif;box-shadow:0 0 0 10px rgba(233,207,145,.035),0 0 0 24px rgba(143,242,229,.025),0 0 45px rgba(143,242,229,.16),inset 0 0 24px rgba(233,207,145,.1);pointer-events:none}
+.fp-orbit-core:after{content:"FLOW CORE";position:absolute;top:calc(100% + 13px);white-space:nowrap;color:#90b3b8;font:8px var(--mono);letter-spacing:2px}
+.fp-node{position:absolute;z-index:2;width:clamp(132px,17vw,174px);min-width:0;max-width:none;padding:13px 14px;border:1px solid rgba(143,242,229,.32);border-radius:4px 16px 4px 16px;background:linear-gradient(145deg,rgba(21,38,51,.97),rgba(7,14,27,.98));box-shadow:0 14px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(14px);transform:translate(-50%,-50%);transition:border-color .25s,box-shadow .25s,background .25s}
+.fp-node:hover,.fp-node.is-selected{transform:translate(-50%,-54%);border-color:#e9cf91;background:linear-gradient(145deg,rgba(43,54,62,.98),rgba(10,18,33,.99));box-shadow:0 18px 45px rgba(0,0,0,.48),0 0 30px rgba(143,242,229,.13),inset 0 0 22px rgba(233,207,145,.05)}
+.fp-node small{color:#d7c18e;font-size:8px;letter-spacing:1.4px}
+.fp-node strong{font-size:12px;color:#f1f3f5}
+.fp-node em{color:#8ff2e5;font-size:8px;letter-spacing:1.1px}
+.fp-inspector{border-color:rgba(233,207,145,.24);background:linear-gradient(155deg,rgba(233,207,145,.055),rgba(143,242,229,.025));}
+.fp-inspector label{color:#e9cf91;letter-spacing:1.8px}
+.fp-inspector .fp-meta{color:#8ff2e5}
+.fp-actions .fp-add{background:linear-gradient(110deg,#e9cf91,#8ff2e5);box-shadow:0 8px 26px rgba(143,242,229,.1)}
+.fp-actions .fp-remove{border-color:rgba(255,151,151,.3)}
+.fp-atelier-foot{border-color:rgba(233,207,145,.16)}
+.fp-atelier-foot strong{color:#8ff2e5}
+.creator-signature strong{color:#e9cf91}
+@media(max-width:900px){.fp-builder{grid-template-columns:1fr}.fp-inspector{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.fp-inspector .fp-actions,.fp-inspector .fp-hint{grid-column:1/-1}.fp-canvas{min-height:390px}.image-gallery{grid-template-columns:repeat(6,minmax(0,1fr))}.gallery-tile,.gallery-tile:first-child,.gallery-tile:nth-child(4){grid-column:span 3;height:190px}}
+@media(max-width:560px){.hero:after{font-size:135px;right:-4%;top:5%}.story-slide{min-height:410px}.image-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gallery-tile,.gallery-tile:first-child,.gallery-tile:nth-child(4){grid-column:span 1;height:150px}.gallery-tile:first-child,.gallery-tile:nth-child(4){grid-column:span 2;height:195px}.fp-atelier{padding:21px 14px}.fp-atelier h2{font-size:clamp(43px,11vw,60px)}.fp-canvas{min-height:350px}.fp-canvas-hud{top:11px;left:10px;right:10px;font-size:7px;letter-spacing:.7px}.fp-orbit-core{width:62px;height:62px;font-size:24px}.fp-node{width:clamp(112px,38vw,145px);padding:10px 9px}.fp-node strong{font-size:10px}.fp-node small,.fp-node em{font-size:7px}.fp-inspector{display:block}.fp-atelier-foot{font-size:8px}}
+@media(prefers-reduced-motion:no-preference){.fp-orbit-core{animation:fp-core-breathe 5s ease-in-out infinite}@keyframes fp-core-breathe{0%,100%{box-shadow:0 0 0 10px rgba(233,207,145,.035),0 0 0 24px rgba(143,242,229,.025),0 0 45px rgba(143,242,229,.16),inset 0 0 24px rgba(233,207,145,.1)}50%{box-shadow:0 0 0 14px rgba(233,207,145,.025),0 0 0 32px rgba(143,242,229,.02),0 0 72px rgba(143,242,229,.24),inset 0 0 35px rgba(233,207,145,.16)}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fp-orbit-core{animation:none}}
+
 </style></head><body><main class="shell">
 <header class="nav"><div class="brand"><span class="logo">✳</span><span>FlowPilot<br><small>AUTOMATION STUDIO</small></span></div><div class="navright"><button class="ghost command-trigger" id="openCommand" aria-label="Ouvrir la palette de commandes">⌘ K · COMMANDES</button><span class="chip" id="apiBadge"><i class="pulse"></i> API en connexion</span><span class="chip neutral" id="version">v—</span></div></header>
 <section class="hero"><canvas class="signal-canvas" id="signalCanvas" aria-hidden="true"></canvas><div class="hero-copy"><div class="eyebrow">✦ FLOWPILOT / CONTROL PLANE · 2026</div><div class="eyebrow" style="margin-top:13px">Intelligence en mouvement · Contrôle absolu</div><h1>Make work<br><span class="gradient">flow.</span></h1><p>Le cockpit où vos idées deviennent des automatisations maîtrisées. Concevez vos workflows, visualisez chaque étape et laissez l'IA transformer le chaos en actions claires.</p><div class="hero-actions"><button onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Ouvrir le studio ↘</button><button class="ghost" onclick="document.getElementById('copilot').scrollIntoView({behavior:'smooth'})">Explorer le copilote ✧</button></div></div><div class="hero-visual" aria-hidden="true"><div class="orb"></div><div class="orbit"></div><div class="orbit two"></div><div class="core">✳</div><span class="orbit-label ol1">01 / DESIGN</span><span class="orbit-label ol2">02 / AUTOMATE</span><span class="orbit-label ol3">03 / CONTROL</span></div></section>
@@ -322,7 +389,7 @@ main{position:relative;z-index:1}
     </div>
     <div class="carousel-controls"><div class="carousel-arrows"><button class="carousel-arrow" id="storyPrev" aria-label="Image précédente">←</button><button class="carousel-arrow" id="storyNext" aria-label="Image suivante">→</button></div><div class="carousel-dots" id="storyDots"><button class="carousel-dot" aria-label="Aller à la scène 1" aria-current="true"></button><button class="carousel-dot" aria-label="Aller à la scène 2" aria-current="false"></button><button class="carousel-dot" aria-label="Aller à la scène 3" aria-current="false"></button></div><span class="carousel-count" id="storyCount">01 / 03</span></div>
   </div>
-  <div class="gallery-head"><h3>Inside the FlowPilot universe</h3><span>CURATED IMAGE GALLERY · 06 FRAMES</span></div>
+  <div class="gallery-head"><h3>Inside the FlowPilot universe</h3><span>CURATED IMAGE GALLERY · 08 FRAMES</span></div>
   <div class="image-gallery" id="imageGallery">
     <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1800&q=90" data-caption="Human collaboration / Shared intelligence"><img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=82" alt="Équipe en collaboration autour de la technologie" loading="lazy"><span class="gallery-caption">Human collaboration<small>SHARED INTELLIGENCE</small></span></button>
     <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1800&q=90" data-caption="Digital foundations / Engineered precision"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=82" alt="Détail d'une carte électronique" loading="lazy"><span class="gallery-caption">Digital foundations<small>ENGINEERED PRECISION</small></span></button>
@@ -330,11 +397,13 @@ main{position:relative;z-index:1}
     <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1800&q=90" data-caption="Global networks / One connected world"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=700&q=82" alt="Vue de la Terre et réseaux mondiaux" loading="lazy"><span class="gallery-caption">Global networks<small>ONE CONNECTED WORLD</small></span></button>
     <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1800&q=90" data-caption="Celestial geometry / Beyond the visible"><img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=700&q=82" alt="Ciel nocturne profond et constellations" loading="lazy"><span class="gallery-caption">Celestial geometry<small>BEYOND THE VISIBLE</small></span></button>
     <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1800&q=90" data-caption="Monumental forms / Timeless intelligence"><img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=700&q=82" alt="Architecture monumentale aux formes géométriques" loading="lazy"><span class="gallery-caption">Monumental forms<small>TIMELESS INTELLIGENCE</small></span></button>
+    <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1800&q=90" data-caption="Nebula archive / Signals from the unknown"><img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=82" alt="Nébuleuse cosmique aux nuages lumineux" loading="lazy"><span class="gallery-caption">Nebula archive<small>SIGNALS FROM THE UNKNOWN</small></span></button>
+    <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1800&q=90" data-caption="Deep space / The architecture of silence"><img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=82" alt="Espace profond et poussières d'étoiles" loading="lazy"><span class="gallery-caption">Deep space<small>THE ARCHITECTURE OF SILENCE</small></span></button>
   </div>
 </section>
 <div class="lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Aperçu de l'image"><figure><button class="lightbox-close" id="lightboxClose" aria-label="Fermer">×</button><img id="lightboxImage" alt=""><figcaption id="lightboxCaption"></figcaption></figure></div>
 
-<section class="fp-atelier" id="flow-atelier" aria-labelledby="fpAtelierTitle"><div class="fp-atelier-head"><div><div class="fp-atelier-kicker">𓂀 &nbsp; The living architecture / 01</div><h2 id="fpAtelierTitle">Compose your<br>own constellation.</h2><p class="fp-atelier-intro">Un atelier visuel pour assembler les étapes de votre orchestration. Ajoutez, sélectionnez et retirez des nœuds : le workflow JSON se synchronise avec l’éditeur technique juste en dessous. La simulation reste le mode par défaut.</p></div><div class="fp-atelier-stamp" aria-hidden="true"><span>𓂀</span></div></div><div class="fp-builder"><div class="fp-canvas"><div class="fp-flow" id="fpFlowNodes" aria-label="Étapes du workflow"></div></div><aside class="fp-inspector" aria-live="polite"><div><label>NODE INSPECTOR / 02</label><h3 id="fpNodeTitle">Sélectionnez un nœud</h3><p id="fpNodeDescription">Chaque étape est une unité claire de votre système.</p><span class="fp-meta" id="fpNodeMeta">WAITING FOR INPUT</span></div><div><label>BUILD YOUR SYSTEM</label><p>Ajoutez une étape de journalisation ou une variable au workflow courant.</p></div><div class="fp-actions"><button class="fp-add" id="fpAddLog" type="button">＋ Ajouter LOG</button><button class="fp-add" id="fpAddSet" type="button">＋ Ajouter SET</button><button class="fp-remove" id="fpRemoveNode" type="button">Retirer le nœud</button></div><div class="fp-hint">VISUAL EDITOR ↔ JSON EDITOR · SYNCED</div></aside></div><div class="fp-atelier-foot"><span>✦ FLOW ARCHITECTURE / VISUAL MODE</span><span><strong id="fpStepCount">03 NODES</strong> · LOCAL EDITING</span><span>CREATED BY ALBERT MAYELE</span></div></section>
+<section class="fp-atelier" id="flow-atelier" aria-labelledby="fpAtelierTitle"><div class="fp-atelier-head"><div><div class="fp-atelier-kicker">𓂀 &nbsp; The living architecture / 01</div><h2 id="fpAtelierTitle">Compose your<br>own constellation.</h2><p class="fp-atelier-intro">Un atelier visuel pour assembler les étapes de votre orchestration. Ajoutez, sélectionnez et retirez des nœuds : le workflow JSON se synchronise avec l’éditeur technique juste en dessous. La simulation reste le mode par défaut.</p></div><div class="fp-atelier-stamp" aria-hidden="true"><span>𓂀</span></div></div><div class="fp-builder"><div class="fp-canvas"><div class="fp-canvas-hud"><span>𓂀 &nbsp; ORBITAL MAP / <strong>LIVE STRUCTURE</strong></span><span id="fpCanvasState">SYSTEM NOMINAL</span></div><div class="fp-flow" id="fpFlowNodes" aria-label="Carte orbitale des étapes du workflow"></div><div class="fp-orbit-core" aria-hidden="true">𓂀</div></div><aside class="fp-inspector" aria-live="polite"><div><label>NODE INSPECTOR / 02</label><h3 id="fpNodeTitle">Sélectionnez un nœud</h3><p id="fpNodeDescription">Chaque étape est une unité claire de votre système.</p><span class="fp-meta" id="fpNodeMeta">WAITING FOR INPUT</span></div><div><label>BUILD YOUR SYSTEM</label><p>Ajoutez une étape de journalisation ou une variable au workflow courant.</p></div><div class="fp-actions"><button class="fp-add" id="fpAddLog" type="button">＋ Ajouter LOG</button><button class="fp-add" id="fpAddSet" type="button">＋ Ajouter SET</button><button class="fp-remove" id="fpRemoveNode" type="button">Retirer le nœud</button><button class="fp-add" id="fpQuickSimulate" type="button">▷ Simuler</button></div><div class="fp-hint">VISUAL EDITOR ↔ JSON EDITOR · SYNCED</div></aside></div><div class="fp-atelier-foot"><span>✦ FLOW ARCHITECTURE / VISUAL MODE</span><span><strong id="fpStepCount">03 NODES</strong> · LOCAL EDITING</span><span>CREATED BY ALBERT MAYELE</span></div></section>
 <div class="section-label" id="studio"><span>◈ Workspace / Orchestration</span><span>STUDIO 01 — LIVE CONSOLE</span></div>
 <section class="workspace"><article class="panel"><div class="panelhead"><div><h2>Workflow designer</h2><p class="sub">Définition JSON · étapes déterministes · variables contextuelles</p></div><span class="chip neutral">JSON / EDITOR</span></div>
 <div class="run-track"><span class="track-node"><i>01</i> INPUT</span><span class="track-line"></span><span class="track-node"><i>02</i> PROCESS</span><span class="track-line"></span><span class="track-node"><i>03</i> OUTPUT</span></div>
@@ -419,26 +488,22 @@ function fpRead(){const value=JSON.parse(editor.value);if(!Array.isArray(value.s
 function fpDescribe(step){return step.type==='set'?'Définit une variable de contexte réutilisable par les étapes suivantes.':'Écrit un message dans le journal de simulation.'}
 function fpRender(){
   if(!fpFlow)return;
-  let flow;try{flow=fpRead()}catch(error){$('fpNodeTitle').textContent='JSON à corriger';$('fpNodeDescription').textContent=error.message;$('fpNodeMeta').textContent='EDITOR OUT OF SYNC';$('fpStepCount').textContent='JSON ERROR';fpFlow.innerHTML='';return}
-  fpSelected=Math.max(0,Math.min(fpSelected,flow.steps.length-1));
-  fpFlow.innerHTML='';
-  flow.steps.forEach((step,index)=>{
-    if(index){const connector=document.createElement('span');connector.className='fp-connector';connector.setAttribute('aria-hidden','true');fpFlow.append(connector)}
-    const node=document.createElement('button');node.type='button';node.className='fp-node'+(index===fpSelected?' is-selected':'');node.setAttribute('aria-pressed',index===fpSelected?'true':'false');
-    const small=document.createElement('small');small.textContent=String(index+1).padStart(2,'0')+' / '+String(step.type||'STEP').toUpperCase();
-    const strong=document.createElement('strong');strong.textContent=step.id||'unnamed-step';
-    const em=document.createElement('em');em.textContent=step.type==='set'?'VARIABLE / SET':'JOURNAL / LOG';
-    node.append(small,strong,em);node.addEventListener('click',()=>{fpSelected=index;fpRender()});fpFlow.append(node);
-  });
-  const selected=flow.steps[fpSelected];
-  $('fpNodeTitle').textContent=selected?(selected.id||'Workflow step'):'Aucun nœud';
-  $('fpNodeDescription').textContent=selected?fpDescribe(selected):'Ajoutez un premier nœud pour commencer votre constellation.';
-  $('fpNodeMeta').textContent=selected?('TYPE / '+String(selected.type||'STEP').toUpperCase()+' · NODE '+String(fpSelected+1).padStart(2,'0')):'EMPTY FLOW';
-  $('fpStepCount').textContent=String(flow.steps.length).padStart(2,'0')+' NODES';
+  let flow;try{flow=fpRead()}catch(error){$('fpNodeTitle').textContent='JSON à corriger';$('fpNodeDescription').textContent=error.message;$('fpNodeMeta').textContent='EDITOR OUT OF SYNC';$('fpStepCount').textContent='JSON ERROR';$('fpCanvasState').textContent='CHECK JSON';fpFlow.innerHTML='';return}
+  const steps=flow.steps;fpSelected=Math.max(0,Math.min(fpSelected,steps.length-1));fpFlow.innerHTML='';
+  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1000 520');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','fp-orbit-svg');svg.setAttribute('aria-hidden','true');
+  const orbit=document.createElementNS(NS,'ellipse');orbit.setAttribute('cx','500');orbit.setAttribute('cy','260');orbit.setAttribute('rx','350');orbit.setAttribute('ry','184');svg.append(orbit);
+  const inner=document.createElementNS(NS,'ellipse');inner.setAttribute('cx','500');inner.setAttribute('cy','260');inner.setAttribute('rx','205');inner.setAttribute('ry','108');inner.setAttribute('class','orbit-inner');svg.append(inner);
+  const coords=steps.map((step,index)=>{const angle=(-Math.PI/2)+(Math.PI*2*index/Math.max(steps.length,1));return{x:500+Math.cos(angle)*350,y:260+Math.sin(angle)*184}});
+  coords.forEach((point,index)=>{const line=document.createElementNS(NS,'line');line.setAttribute('x1','500');line.setAttribute('y1','260');line.setAttribute('x2',String(point.x));line.setAttribute('y2',String(point.y));if(index===fpSelected)line.setAttribute('class','orbit-link');svg.append(line);const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',String(point.x));dot.setAttribute('cy',String(point.y));dot.setAttribute('r',index===fpSelected?'5':'3');svg.append(dot)});
+  if(coords.length>2){const path=document.createElementNS(NS,'path');path.setAttribute('d',coords.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ')+' Z');path.setAttribute('fill','none');path.setAttribute('stroke','rgba(233,207,145,.18)');path.setAttribute('stroke-width','1');path.setAttribute('stroke-dasharray','3 9');svg.append(path)}
+  fpFlow.append(svg);
+  steps.forEach((step,index)=>{const p=coords[index];const node=document.createElement('button');node.type='button';node.className='fp-node'+(index===fpSelected?' is-selected':'');node.style.left=(p.x/10)+'%';node.style.top=(p.y/5.2)+'%';node.setAttribute('aria-pressed',index===fpSelected?'true':'false');node.setAttribute('aria-label','Sélectionner étape '+(index+1)+' : '+(step.id||step.type));const small=document.createElement('small');small.textContent=String(index+1).padStart(2,'0')+' / '+String(step.type||'STEP').toUpperCase();const strong=document.createElement('strong');strong.textContent=step.id||'unnamed-step';const em=document.createElement('em');em.textContent=step.type==='set'?'VARIABLE / SET':'JOURNAL / LOG';node.append(small,strong,em);node.addEventListener('click',()=>{fpSelected=index;fpRender()});fpFlow.append(node)});
+  const selected=steps[fpSelected];$('fpNodeTitle').textContent=selected?(selected.id||'Workflow step'):'Aucun nœud';$('fpNodeDescription').textContent=selected?fpDescribe(selected):'Ajoutez un premier nœud pour commencer votre constellation.';$('fpNodeMeta').textContent=selected?('TYPE / '+String(selected.type||'STEP').toUpperCase()+' · NODE '+String(fpSelected+1).padStart(2,'0')):'EMPTY FLOW';$('fpStepCount').textContent=String(steps.length).padStart(2,'0')+' NODES';$('fpCanvasState').textContent=steps.length?'SYSTEM NOMINAL · '+steps.length+' NODES':'AWAITING FIRST NODE';
 }
 function fpWrite(flow){editor.value=JSON.stringify(flow,null,2);fpRender();setStatus(runStatus,'Atelier visuel synchronisé avec le JSON.')}
 function fpAdd(type){try{const flow=fpRead(),n=flow.steps.length+1;const id=(type==='set'?'set':'log')+'_'+String(n).padStart(2,'0');flow.steps.push(type==='set'?{id,type:'set',key:'new_variable',value:'ready'}:{id,type:'log',message:'Nouvelle étape · {{ '+(flow.steps.some(x=>x.type==='set')?flow.steps.find(x=>x.type==='set').key:'customer.name')+' }}'});fpSelected=flow.steps.length-1;fpWrite(flow)}catch(error){notify('Corrigez le JSON avant de modifier le workflow : '+error.message)}}
 $('fpAddLog').addEventListener('click',()=>fpAdd('log'));$('fpAddSet').addEventListener('click',()=>fpAdd('set'));
+$('fpQuickSimulate').addEventListener('click',()=>$('simulate').click());
 $('fpRemoveNode').addEventListener('click',()=>{try{const flow=fpRead();if(!flow.steps.length)return;flow.steps.splice(fpSelected,1);fpSelected=Math.max(0,fpSelected-1);fpWrite(flow)}catch(error){notify(error.message)}});
 editor.addEventListener('input',fpRender);fpRender();
 
