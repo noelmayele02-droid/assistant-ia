@@ -158,3 +158,21 @@ def test_chat_request_rejects_system_role():
 
 def test_chat_page_is_served():
     assert b"FlowPilot Intelligence" in index.chat_page().body
+
+
+
+def test_attachment_text_extraction_accepts_plain_text():
+    extracted = index.extract_attachment_text("notes.txt", b"FlowPilot document content")
+    assert extracted == "FlowPilot document content"
+
+
+def test_attachment_text_extraction_rejects_unsupported_types():
+    with pytest.raises(HTTPException) as exc:
+        index.extract_attachment_text("script.py", b"print('not executed')")
+    assert exc.value.status_code == 415
+
+
+def test_attachment_text_extraction_rejects_invalid_utf8():
+    with pytest.raises(HTTPException) as exc:
+        index.extract_attachment_text("notes.txt", b"\\xff\\xfe")
+    assert exc.value.status_code == 422
