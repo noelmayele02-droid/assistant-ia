@@ -24,6 +24,7 @@ app = FastAPI(
 INDEX = ROOT / "index.html"
 ABOUT = ROOT / "about.html"
 CHAT = ROOT / "chat.html"
+NEXUS = ROOT / "nexus.html"
 MAX_AI_TEXT_LENGTH = 12000
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_ATTACHMENT_CHARS = 30000
@@ -123,6 +124,14 @@ def about():
         return HTMLResponse("<h1>About page unavailable.</h1>", status_code=500)
     return HTMLResponse(ABOUT.read_text(encoding="utf-8"))
 
+
+
+
+@app.get("/nexus.html", response_class=HTMLResponse)
+def nexus_page():
+    if not NEXUS.exists():
+        return HTMLResponse("<h1>Nexus page unavailable.</h1>", status_code=500)
+    return HTMLResponse(NEXUS.read_text(encoding="utf-8"))
 
 @app.get("/chat.html", response_class=HTMLResponse)
 def chat_page():
