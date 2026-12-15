@@ -447,9 +447,19 @@ def ai_generate_image(payload: ImageGenerationRequest):
         result = get_ai_assistant().generate_image(payload.prompt)
         return result
     except AIError as exc:
-        if exc.status_code in (401, 403, 404, 429):
-            raise HTTPException(status_code=503, detail=f"Génération d’image indisponible (fournisseur HTTP {exc.status_code}).") from exc
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        message = str(exc).lower()
+        if exc.status_code == 429 and ("free_tier" in message or "limit: 0" in message or "quota" in message):
+            raise HTTPException(
+                status_code=503,
+                detail="Gemini bloque la génération d’images sur le quota actuel. Les modèles Gemini Image nécessitent un projet Google AI Studio avec facturation/accès payant activé. Vérifie que la clé FLOWPILOT_GEMINI_API_KEY appartient bien à ce projet. Le chat Gemini texte reste indépendant.",
+            ) from exc
+        if exc.status_code in (401, 403):
+            raise HTTPException(status_code=503, detail="Gemini a refusé la clé utilisée pour les images. Vérifie que FLOWPILOT_GEMINI_API_KEY appartient au projet autorisé.") from exc
+        if exc.status_code == 404:
+            raise HTTPException(status_code=503, detail="Le modèle Gemini Image configuré est introuvable. Vérifie FLOWPILOT_IMAGE_MODEL.") from exc
+        if exc.status_code == 429:
+            raise HTTPException(status_code=503, detail="Quota ou limite de débit Gemini Image atteint. Réessaie plus tard ou vérifie les limites du projet.") from exc
+        raise HTTPException(status_code=503, detail="Génération d’image indisponible : " + str(exc)[:500]) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
