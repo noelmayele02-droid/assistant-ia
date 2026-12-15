@@ -51,11 +51,11 @@ async function sendMessage(text){if(busy||(!text.trim()&&!pendingFiles.length))r
 try{
 let answer;
 const requestText=text.trim();
-const courseIntent=/(?:cr[ée]e|g[ée]n[èe]re|produis|fais).{0,55}(?:cours|formation)|(?:cours|formation).{0,35}(?:pdf|docx)/i.test(requestText);
+const courseIntent=/(?:cr[ée]e?r?|g[ée]n[èe]re?r?|produi(?:re|s)|fai(?:re|s)).{0,60}(?:cours|formation)|(?:cours|formation).{0,35}(?:pdf|docx)/i.test(requestText);
 const imageIntent=/(?:g[ée]n[è]re|cr[ée]e|dessine|produis).{0,35}(?:image|illustration|visuel)/i.test(requestText);
 if(courseIntent){
  const format=/\\bdocx\\b/i.test(requestText)?'docx':'pdf';
- let topic=requestText.replace(/^(?:s'il te plaît[, ]*)?(?:cr[ée]e|g[ée]n[èe]re|produis|fais)(?:-moi| moi)?\\s*/i,'').replace(/\\b(?:au format )?(?:pdf|docx)\\b/ig,'').replace(/^(?:un |une )?(?:cours|formation)(?: de| sur)?\\s*/i,'').trim();
+ let topic=requestText.replace(/^(?:s'il te plaît[, ]*)?(?:cr[ée]e?r?|g[ée]n[èe]re?r?|produi(?:re|s)|fai(?:re|s))(?:-moi| moi)?\\s*/i,'').replace(/\\b(?:au format )?(?:pdf|docx)\\b/ig,'').replace(/^(?:un |une )?(?:cours|formation)(?:\\s+(?:de|sur))?\\s*/i,'').trim();
  if(!topic)topic=requestText;
  const response=await fetch('/api/ai/course/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,format,level:'Débutant',audience:'Apprenants',duration:'Adaptée au sujet',language:'français'})});
  if(!response.ok){const e=await response.json().catch(()=>({}));throw Error(e.detail||'Création du cours impossible')}
@@ -63,7 +63,7 @@ if(courseIntent){
  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cours-flowpilot.'+format;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  answer='Ton cours a été généré au format '+format.toUpperCase()+'. Le téléchargement vient de commencer.';
 }else if(imageIntent){
- let imagePrompt=requestText.replace(/^(?:s'il te plaît[, ]*)?(?:g[ée]n[èe]re|cr[ée]e|dessine|produis)(?:-moi| moi)?\\s*/i,'').replace(/^(?:une? )?(?:image|illustration|visuel)(?: de)?\\s*/i,'').trim();
+ let imagePrompt=requestText.replace(/^(?:s'il te plaît[, ]*)?(?:g[ée]n[èe]re?r?|cr[ée]e?r?|dessin(?:er|e)|produi(?:re|s))(?:-moi| moi)?\\s*/i,'').replace(/^(?:une? )?(?:image|illustration|visuel)(?: de)?\\s*/i,'').trim();
  if(!imagePrompt)imagePrompt='Une illustration numérique originale, élégante et imaginative, riche en détails, composition harmonieuse.';
  const response=await fetch('/api/ai/images/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:imagePrompt})});
  const data=await response.json();if(!response.ok)throw Error(data.detail||'Génération d’image impossible');
