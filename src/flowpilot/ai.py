@@ -292,17 +292,17 @@ class AIWorkflowAssistant:
 
     def generate_image(self, prompt: str) -> dict[str, str]:
         """Generate one image through the explicitly configured OpenAI image endpoint."""
-        if self.provider != "openai":
-            raise AIError("La génération d’images nécessite FLOWPILOT_AI_PROVIDER=openai et une clé OpenAI autorisée.")
-        key = os.getenv("FLOWPILOT_IMAGE_API_KEY") or self.api_key
+        # Optional image provider; do not alter the primary Gemini provider.
+        key = os.getenv("FLOWPILOT_IMAGE_API_KEY") or os.getenv("FLOWPILOT_AI_API_KEY")
         if not key:
             raise AIError("FLOWPILOT_IMAGE_API_KEY or FLOWPILOT_AI_API_KEY is required.")
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4000:
             raise ValueError("La description de l’image doit contenir entre 1 et 4 000 caractères.")
         model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gpt-image-1")
         payload = {"model": model, "prompt": prompt.strip(), "size": "1024x1024"}
+        image_base_url = os.getenv("FLOWPILOT_IMAGE_BASE_URL", "https://api.openai.com/v1").rstrip("/")
         request = urllib.request.Request(
-            f"{self.base_url}/images/generations",
+            f"{image_base_url}/images/generations",
             data=json.dumps(payload).encode("utf-8"),
             headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
             method="POST",
