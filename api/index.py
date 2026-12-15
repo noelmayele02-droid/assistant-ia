@@ -58,6 +58,7 @@ class CourseExportRequest(BaseModel):
     duration: str = Field(default="4 semaines", max_length=80)
     language: str = Field(default="français", max_length=40)
     format: Literal["pdf", "docx"] = "pdf"
+    target_pages: int = Field(default=8, ge=3, le=30)
 
 
 class ImageGenerationRequest(BaseModel):
@@ -66,7 +67,7 @@ class ImageGenerationRequest(BaseModel):
 
 def get_ai_assistant() -> AIWorkflowAssistant:
     try:
-        return AIWorkflowAssistant(timeout=25)
+        return AIWorkflowAssistant(timeout=55)
     except ValueError as exc:
         raise HTTPException(status_code=503, detail="AI service configuration is invalid.") from exc
 
@@ -339,12 +340,19 @@ def ai_course_export(payload: CourseExportRequest):
         course = get_ai_assistant().generate_course(
             payload.topic, level=payload.level, audience=payload.audience,
             duration=payload.duration, language=payload.language,
+            target_pages=payload.target_pages,
         )
     except AIError as exc:
         status = exc.status_code
-        if status in (401, 403, 404, 429):
-            raise HTTPException(status_code=503, detail=f"Service IA indisponible (fournisseur HTTP {status}).") from exc
-        raise HTTPException(status_code=502, detail="La création du cours a échoué. Réessayez.") from exc
+        if status in (401, 403):
+            raise HTTPException(status_code=503, detail="Le fournisseur IA a refusé la clé ou l'accès au modèle. Vérifie les accès du projet Gemini sans remplacer ta clé.") from exc
+        if status == 404:
+            raise HTTPException(status_code=503, detail="Le modèle IA configuré est introuvable. Vérifie le modèle FlowPilot dans les variables Vercel.") from exc
+        if status == 429:
+            raise HTTPException(status_code=503, detail="Le quota IA est temporairement épuisé. Le cours n'a pas été exporté ; attends le renouvellement du quota ou vérifie les limites du projet Google AI Studio.") from exc
+        if status in (408, 500, 502, 503, 504) or status is None:
+            raise HTTPException(status_code=503, detail="Le service IA est momentanément indisponible après plusieurs tentatives. Le cours n'a pas été exporté ; réessaie dans quelques instants.") from exc
+        raise HTTPException(status_code=502, detail=f"La création du cours a échoué (HTTP {status}).") from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -354,6 +362,8 @@ def ai_course_export(payload: CourseExportRequest):
         output = io.BytesIO()
         document = Document()
         document.add_heading(course["title"], 0)
+        footer = document.sections[0].footer.paragraphs[0]
+        footer.text = "FlowPilot Intelligence · Support pédagogique"
         if course.get("subtitle"): document.add_paragraph(course["subtitle"], style="Subtitle")
         document.add_paragraph(course.get("description", ""))
         document.add_heading("Objectifs pédagogiques", level=1)
@@ -383,7 +393,9 @@ def ai_course_export(payload: CourseExportRequest):
         document.save(output)
         from fastapi.responses import Response
         return Response(output.getvalue(), media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        headers={"Content-Disposition": f'attachment; filename="{safe_title}.docx"'})
+                        headers={"Content-Disposition": f'attachment; filename="{safe_title}.docx"',
+                                 "X-FlowPilot-Target-Pages": str(payload.target_pages),
+                                 "X-FlowPilot-Page-Count": "available-after-opening-in-Word"})
 
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -400,10 +412,14 @@ def ai_course_export(payload: CourseExportRequest):
     if Path(font_path).exists():
         try:
             pdfmetrics.registerFont(TTFont("FlowPilotSans", font_path))
-            styles["Normal"].fontName = "FlowPilotSans"
-            styles["Title"].fontName = "FlowPilotSans"
-            styles["Heading1"].fontName = "FlowPilotSans"
-            styles["Heading2"].fontName = "FlowPilotSans"
+            if Path(bold_path).exists():
+                pdfmetrics.registerFont(TTFont("FlowPilotSans-Bold", bold_path))
+            pdfmetrics.registerFontFamily("FlowPilotSans", normal="FlowPilotSans",
+                                          bold="FlowPilotSans-Bold" if Path(bold_path).exists() else "FlowPilotSans",
+                                          italic="FlowPilotSans", boldItalic="FlowPilotSans-Bold" if Path(bold_path).exists() else "FlowPilotSans")
+            for style_name in ("Normal", "BodyText", "Title", "Heading1", "Heading2", "Bullet"):
+                if style_name in styles:
+                    styles[style_name].fontName = "FlowPilotSans"
         except Exception:
             pass
     story = [Paragraph(escape(course["title"]), styles["Title"]), Spacer(1, 5*mm)]
@@ -434,10 +450,21 @@ def ai_course_export(payload: CourseExportRequest):
     if course.get("glossary"):
         story.append(Paragraph("Glossaire", styles["Heading1"]))
         for item in course["glossary"]: story.append(Paragraph(escape(f'{item.get("term", "")} : {item.get("definition", "")}'), styles["BodyText"]))
-    doc.build(story)
+    def draw_page_number(canvas, document):
+        canvas.saveState()
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColorRGB(0.35, 0.38, 0.46)
+        canvas.drawRightString(A4[0] - 18*mm, 10*mm, f"FlowPilot Intelligence · Page {document.page}")
+        canvas.restoreState()
+
+    doc.build(story, onFirstPage=draw_page_number, onLaterPages=draw_page_number)
+    from pypdf import PdfReader
+    page_count = len(PdfReader(io.BytesIO(output.getvalue())).pages)
     from fastapi.responses import Response
     return Response(output.getvalue(), media_type="application/pdf",
-                    headers={"Content-Disposition": f'attachment; filename="{safe_title}.pdf"'})
+                    headers={"Content-Disposition": f'attachment; filename="{safe_title}.pdf"',
+                             "X-FlowPilot-Target-Pages": str(payload.target_pages),
+                             "X-FlowPilot-Page-Count": str(page_count)})
     
 
 @app.post("/api/ai/images/generate")
