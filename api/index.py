@@ -257,6 +257,70 @@ async def ai_chat_with_files(
     return run_ai_tool("chat", transcript)
 
 
+
+ALLOWED_IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+
+@app.post("/api/ai/scan")
+async def ai_scan(files: list[UploadFile] = File(...), instruction: str = Form(default="Scanne et explique clairement ce que je t'envoie.")):
+    """Analyze photos/scans without retaining uploaded bytes on the server."""
+    if not files or len(files) > 5:
+        raise HTTPException(status_code=413, detail="Envoyez entre une et cinq images.")
+    if not instruction.strip() or len(instruction) > 4000:
+        raise HTTPException(status_code=422, detail="Consigne invalide.")
+    images = []
+    for upload in files:
+        filename = Path(upload.filename or "scan").name
+        suffix = Path(filename).suffix.lower()
+        mime_type = ALLOWED_IMAGE_TYPES.get(suffix)
+        if not mime_type:
+            raise HTTPException(status_code=415, detail=f"Format image non pris en charge : {suffix}. Utilisez JPG, PNG ou WEBP.")
+        content = await upload.read(MAX_UPLOAD_BYTES + 1)
+        if not content or len(content) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail=f"Image vide ou supérieure à 5 Mo : {filename}.")
+        images.append((mime_type, filename, content))
+    try:
+        return get_ai_assistant().analyze_images(images, instruction)
+    except AIError as exc:
+        status = exc.status_code
+        if status in (401, 403, 404, 429):
+            raise HTTPException(status_code=503, detail=f"Service IA indisponible (fournisseur HTTP {status}).") from exc
+        raise HTTPException(status_code=502, detail="L'analyse des images a échoué. Réessayez.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/scan/pdf")
+def scan_to_pdf(payload: dict):
+    """Create a downloadable PDF from user-confirmed scan text."""
+    text = payload.get("text", "")
+    title = payload.get("title", "Document scanné")
+    if not isinstance(text, str) or not text.strip() or len(text) > 60000:
+        raise HTTPException(status_code=422, detail="Le texte du scan doit contenir entre 1 et 60 000 caractères.")
+    if not isinstance(title, str):
+        title = "Document scanné"
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_LEFT
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.pdfbase import pdfmetrics
+    from xml.sax.saxutils import escape
+    import io
+    output = io.BytesIO()
+    doc = SimpleDocTemplate(output, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
+    styles = getSampleStyleSheet()
+    styles.add(ParagraphStyle(name="ScanBody", parent=styles["BodyText"], leading=15, spaceAfter=7, alignment=TA_LEFT))
+    story = [Paragraph(escape(title[:160]), styles["Title"]), Spacer(1, 8*mm)]
+    for paragraph in text.splitlines():
+        story.append(Paragraph(escape(paragraph) if paragraph.strip() else "&nbsp;", styles["ScanBody"]))
+    doc.build(story)
+    from fastapi.responses import Response
+    safe_name = "flowpilot-scan.pdf"
+    return Response(content=output.getvalue(), media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{safe_name}"'})
+
+
 @app.post("/api/ai/workflow")
 def ai_workflow(payload: AITextRequest):
     """Generate a structured workflow; the server validates it before returning it."""
