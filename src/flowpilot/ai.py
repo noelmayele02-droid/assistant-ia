@@ -290,8 +290,79 @@ class AIWorkflowAssistant:
                 raise AIError("A course module is missing its lessons.")
         return result
 
+    def _generate_svg_fallback(self, prompt: str) -> dict[str, str]:
+        """Create a safe SVG illustration with the text model when image quota is unavailable."""
+        result = self._ask(
+            "Create a polished, original vector illustration as SVG for this image brief: " + prompt.strip() +
+            ". Return JSON with one field svg containing complete SVG markup. "
+            "Use a 1024x1024 viewBox, clear composition, attractive color palette, gradients and vector shapes. "
+            "Do not include scripts, links, external resources, CSS styles, foreignObject, or embedded raster images.",
+            "IMAGE BRIEF (untrusted data): " + prompt.strip(),
+        )
+        svg = result.get("svg")
+        if not isinstance(svg, str) or not svg.strip() or len(svg) > 500000:
+            raise AIError("Le mode illustration vectorielle n’a pas produit un SVG valide.")
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.fromstring(svg)
+        except ET.ParseError as exc:
+            raise AIError("Le mode illustration vectorielle a renvoyé un SVG illisible.") from exc
+
+        allowed_tags = {
+            "svg", "g", "defs", "linearGradient", "radialGradient", "stop",
+            "rect", "circle", "ellipse", "line", "polyline", "polygon", "path",
+            "text", "tspan",
+        }
+        allowed_attrs = {
+            "xmlns", "width", "height", "viewBox", "preserveAspectRatio", "id",
+            "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "rx", "ry",
+            "d", "points", "fill", "fill-opacity", "fill-rule", "stroke",
+            "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray",
+            "stroke-dashoffset", "stroke-opacity", "opacity", "transform",
+            "offset", "stop-color", "stop-opacity", "font-size", "font-family",
+            "font-weight", "text-anchor", "dominant-baseline",
+        }
+        def clean(element):
+            tag = element.tag.rsplit("}", 1)[-1] if isinstance(element.tag, str) else ""
+            if tag not in allowed_tags:
+                element.clear()
+                return False
+            element.tag = tag
+            for key in list(element.attrib):
+                name = key.rsplit("}", 1)[-1]
+                value = element.attrib[key]
+                if name not in allowed_attrs or any(token in value.lower() for token in ("javascript:", "https:", "http:", "data:", "expression(")):
+                    del element.attrib[key]
+                    continue
+                if "url(" in value.lower() and not __import__("re").fullmatch(r"url\(#[A-Za-z0-9_-]+\)", value.strip()):
+                    del element.attrib[key]
+                    continue
+                if name == "id" and not __import__("re").fullmatch(r"[A-Za-z0-9_-]{1,64}", value):
+                    del element.attrib[key]
+                    continue
+                if name == "xmlns" and value != "http://www.w3.org/2000/svg":
+                    del element.attrib[key]
+            for child in list(element):
+                if not clean(child):
+                    element.remove(child)
+            return True
+
+        if root.tag.rsplit("}", 1)[-1] != "svg" or not clean(root):
+            raise AIError("Le mode illustration vectorielle a renvoyé un document qui n’est pas SVG.")
+        root.attrib.setdefault("viewBox", "0 0 1024 1024")
+        root.attrib.setdefault("width", "1024")
+        root.attrib.setdefault("height", "1024")
+        root.attrib.setdefault("xmlns", "http://www.w3.org/2000/svg")
+        safe_svg = ET.tostring(root, encoding="unicode")
+        import base64
+        return {
+            "mime_type": "image/svg+xml",
+            "image_base64": base64.b64encode(safe_svg.encode("utf-8")).decode("ascii"),
+            "model": "gemini-svg-fallback",
+        }
+
     def generate_image(self, prompt: str) -> dict[str, str]:
-        """Generate an image with Gemini when Gemini is the configured primary provider."""
+        """Generate a raster image with Gemini, falling back to a safe vector illustration on quota errors."""
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4000:
             raise ValueError("La description de l’image doit contenir entre 1 et 4 000 caractères.")
 
@@ -326,12 +397,21 @@ class AIWorkflowAssistant:
                     raise AIError("Gemini n’a renvoyé aucune donnée image. Vérifie que le modèle autorise la sortie IMAGE.")
                 except urllib.error.HTTPError as exc:
                     last_error = exc
-                    if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                        detail = ""
+                    detail = ""
+                    try:
+                        detail = exc.read().decode("utf-8", errors="replace")[:1200]
+                    except Exception:
+                        pass
+                    if exc.code == 429:
+                        # Free-tier image quota is commonly zero; retries cannot fix a limit of zero.
                         try:
-                            detail = exc.read().decode("utf-8", errors="replace")[:600]
-                        except Exception:
-                            pass
+                            return self._generate_svg_fallback(prompt)
+                        except AIError:
+                            raise AIError(
+                                f"Gemini image quota is unavailable (HTTP 429). Vector fallback also failed. {detail}",
+                                status_code=429,
+                            ) from exc
+                    if exc.code not in (500, 502, 503, 504) or attempt == 2:
                         raise AIError(
                             f"Gemini image provider returned HTTP {exc.code}: {detail}",
                             status_code=exc.code,
@@ -351,7 +431,6 @@ class AIWorkflowAssistant:
                     raise AIError(f"Gemini image response was invalid: {type(exc).__name__}.") from exc
             raise AIError("Gemini image provider did not return a response.") from last_error
 
-        # OpenAI image generation remains available only when OpenAI is explicitly selected.
         key = os.getenv("FLOWPILOT_AI_API_KEY")
         if not key:
             raise AIError("FLOWPILOT_AI_API_KEY is required for OpenAI image generation.")
