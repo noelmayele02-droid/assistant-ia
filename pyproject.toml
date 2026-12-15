@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [{name = "Noel Mayele"}]
-dependencies = ["fastapi>=0.115,<1", "python-multipart>=0.0.9,<1", "pypdf>=5,<7", "python-docx>=1.1,<2"]
+dependencies = ["fastapi>=0.115,<1", "python-multipart>=0.0.9,<1", "pypdf>=5,<7", "python-docx>=1.1,<2", "reportlab>=4.2,<5"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
