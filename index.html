@@ -18,9 +18,97 @@ button,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;p
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:55px;gap:0}.hero-visual{min-height:260px}.workspace{grid-template-columns:1fr}.ai-grid{grid-template-columns:1fr}.result{min-height:220px}.editor{min-height:270px}}
 @media(max-width:600px){.shell{padding:15px 13px 45px}.nav{align-items:flex-start}.brand{font-size:16px;gap:8px}.brand small{display:none}.logo{width:37px;height:37px}.navright{justify-content:flex-end}.navright .chip{font-size:9px;padding:5px 8px}.hero{padding:52px 0 34px}h1{font-size:46px;letter-spacing:-3px}.hero p{font-size:14px}.hero-visual{min-height:220px;transform:scale(.88)}.metrics,.features{grid-template-columns:1fr}.metric{padding:15px 17px}.section-label{margin-top:32px}.panel{padding:15px}.panelhead{margin-bottom:13px}.toolbar button{flex:1}.run-track{gap:4px}.track-node{font-size:8px}.track-node i{width:18px;height:18px}.foot{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* FLOWPILOT / LEGENDARY STUDIO LAYER */
+:root{--electric:#b6a2ff;--acid:#c8ff85;--ice:#8be8ff;--glass:rgba(15,20,43,.66)}
+::selection{background:rgba(139,232,255,.28);color:#fff}
+:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
+body{background:#050611}
+body:before{background:radial-gradient(ellipse at 6% 3%,rgba(124,82,255,.28),transparent 36%),radial-gradient(ellipse at 94% 7%,rgba(29,226,204,.19),transparent 30%),radial-gradient(ellipse at 50% 95%,rgba(235,77,190,.12),transparent 38%),#050611}
+body:after{opacity:.13;background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 72%)}
+.shell{width:min(1480px,100%);padding-top:20px}
+.nav{position:relative;z-index:5;height:62px}
+.logo{border-radius:15px;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 38px rgba(139,232,255,.35);transform:rotate(-7deg)}
+.brand{letter-spacing:-1px}
+.navright .command-trigger{font:500 10px var(--mono);letter-spacing:.5px;padding:9px 12px}
+.hero{min-height:570px;padding:86px 0 65px;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:5% -5% 0 26%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 55% 48%,rgba(104,105,255,.12),transparent 58%);filter:blur(15px)}
+.hero-copy{position:relative;z-index:2}
+.hero .eyebrow{font-size:10px;letter-spacing:2.5px}
+.hero h1{font-size:clamp(58px,8vw,112px);letter-spacing:-7px;line-height:.91;margin:24px 0 25px;max-width:740px}
+.hero h1 .gradient{background:linear-gradient(100deg,#d3ffb0 0%,#8be8ff 38%,#b5a2ff 72%,#ff9bdc 100%);background-size:220% 100%;animation:gradientShift 8s ease-in-out infinite alternate;filter:drop-shadow(0 0 36px rgba(139,232,255,.22))}
+@keyframes gradientShift{to{background-position:100% 0}}
+.hero p{font-size:16px;line-height:1.85;max-width:560px;color:#b9c1dd}
+.hero-actions{margin-top:33px}
+.hero-actions button{padding:14px 19px}
+.hero-visual{min-height:370px;transform:scale(1.1)}
+.orb{width:350px;height:350px;background:radial-gradient(circle at 35% 30%,rgba(200,255,133,.25),rgba(115,223,255,.13) 36%,rgba(168,139,255,.11) 60%,transparent 72%);filter:blur(5px)}
+.orbit{width:390px;height:170px;border-color:rgba(139,232,255,.35);box-shadow:0 0 35px rgba(115,223,255,.09),inset 0 0 25px rgba(115,223,255,.04)}
+.orbit.two{width:420px;height:190px;border-color:rgba(196,162,255,.35)}
+.core{width:136px;height:136px;border-radius:42px;font-size:61px;background:linear-gradient(145deg,rgba(200,255,133,.24),rgba(115,223,255,.12) 48%,rgba(168,139,255,.25));box-shadow:inset 0 0 35px rgba(255,255,255,.12),0 0 100px rgba(115,223,255,.3),0 0 180px rgba(168,139,255,.12)}
+.orbit-label{border-color:rgba(139,232,255,.24);background:rgba(8,11,26,.76);box-shadow:0 8px 30px rgba(0,0,0,.2);letter-spacing:.7px}
+.signal-canvas{position:absolute;z-index:0;inset:0;width:100%;height:100%;opacity:.58;pointer-events:none}
+.hero-visual,.hero>div{z-index:1}
+.signal-ribbon{position:relative;overflow:hidden;border-block:1px solid rgba(151,173,255,.14);background:linear-gradient(90deg,rgba(139,232,255,.035),rgba(168,139,255,.07),rgba(200,255,133,.035));padding:13px 0;margin:0 0 34px}
+.ribbon-track{display:flex;width:max-content;gap:35px;animation:ribbon 34s linear infinite;color:#aab5d6;font:10px var(--mono);letter-spacing:1.8px;text-transform:uppercase}
+.ribbon-track b{color:var(--acid);font-weight:500}
+.ribbon-track span{white-space:nowrap}
+.ribbon-track i{color:var(--electric);font-style:normal}
+@keyframes ribbon{to{transform:translateX(-50%)}}
+.metrics{gap:15px;margin-bottom:28px}
+.metric{padding:22px 22px 20px;border-radius:20px;background:linear-gradient(145deg,rgba(22,28,58,.88),rgba(9,14,31,.88));transition:transform .28s,border-color .28s,box-shadow .28s}
+.metric:hover{transform:translateY(-5px);border-color:rgba(139,232,255,.34);box-shadow:0 24px 70px rgba(0,0,0,.24),0 0 30px rgba(139,232,255,.05)}
+.metric em{letter-spacing:1.3px;font-size:9px}
+.metric strong{font-size:16px}
+.metric span{font-size:12px;line-height:1.7}
+.section-label{margin:54px 2px 17px;letter-spacing:2px}
+.section-label span:first-child{color:#d9e3ff}
+.panel,.feature{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(20,26,54,.9),rgba(9,13,30,.88));border-color:rgba(158,178,255,.17);box-shadow:0 24px 80px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.035)}
+.panel:before,.feature:before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(139,232,255,.45),rgba(185,162,255,.3),transparent);pointer-events:none}
+.panel{padding:24px;border-radius:22px;transition:border-color .25s,transform .25s}
+.panel:hover{border-color:rgba(139,232,255,.24)}
+.panel h2{font-size:19px;letter-spacing:-.7px}
+.panelhead{margin-bottom:20px}
+.editor,.result,.ai textarea{background:rgba(3,6,17,.88);border-color:rgba(157,178,255,.19);border-radius:15px}
+.editor{min-height:365px;font-size:12px;line-height:1.85}
+.result{min-height:365px;font-size:11px;line-height:1.85}
+.toolbar{gap:10px}
+button{border-radius:13px}
+button:not(.ghost):not(.secondary){background:linear-gradient(115deg,#c8ff85,#8be8ff 57%,#b5a2ff);box-shadow:0 8px 34px rgba(139,232,255,.18)}
+button:not(.ghost):not(.secondary):hover{box-shadow:0 12px 40px rgba(139,232,255,.3)}
+button.secondary{background:linear-gradient(130deg,rgba(112,91,197,.25),rgba(43,111,147,.2));border-color:rgba(181,162,255,.27)}
+button.ghost{border-color:rgba(159,178,255,.2)}
+.chip{letter-spacing:.7px}
+.modebar{padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.025)}
+.run-track{padding:12px 14px;border-radius:14px}
+.ai{margin-top:18px}
+.ai textarea{min-height:150px}
+.ai .result{min-height:150px}
+.ai-actions button{padding:10px 14px}
+.features{gap:15px;margin-top:18px}
+.feature{padding:21px;border-radius:20px;transition:transform .25s,border-color .25s}
+.feature:hover{transform:translateY(-4px);border-color:rgba(200,255,133,.25)}
+.feature .icon{width:40px;height:40px;border-radius:13px;color:var(--acid);background:linear-gradient(135deg,rgba(200,255,133,.09),rgba(139,232,255,.08))}
+.foot{margin-top:48px;padding-top:22px}
+.command-backdrop{position:fixed;inset:0;z-index:30;display:none;align-items:flex-start;justify-content:center;padding:17vh 18px 30px;background:rgba(3,5,14,.76);backdrop-filter:blur(14px)}
+.command-backdrop.open{display:flex}
+.command-box{width:min(560px,100%);border:1px solid rgba(139,232,255,.28);border-radius:22px;padding:16px;background:linear-gradient(145deg,rgba(23,29,59,.98),rgba(8,12,27,.98));box-shadow:0 35px 120px rgba(0,0,0,.55),0 0 65px rgba(115,223,255,.1)}
+.command-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#cbd6f3;font:11px var(--mono);letter-spacing:1px}
+.command-list{display:grid;gap:7px}
+.command-list button{display:flex;align-items:center;justify-content:space-between;text-align:left;background:rgba(255,255,255,.035);border:1px solid rgba(160,177,255,.12);color:#e8edff;box-shadow:none;padding:13px 14px}
+.command-list button:hover{background:rgba(139,232,255,.09);border-color:rgba(139,232,255,.35)}
+.command-list small{font:10px var(--mono);color:#9ba8cb}
+.command-hint{margin:12px 3px 1px;color:#7f8bad;font:10px var(--mono)}
+.toast{position:fixed;z-index:40;right:22px;bottom:22px;max-width:min(400px,calc(100vw - 44px));padding:13px 16px;border:1px solid rgba(139,232,255,.28);border-radius:14px;background:rgba(9,15,32,.94);color:#e8f4ff;box-shadow:0 16px 55px rgba(0,0,0,.4);font-size:12px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:850px){.hero{min-height:unset;padding-top:65px}.hero h1{font-size:clamp(56px,10vw,82px)}.hero-visual{min-height:300px;transform:scale(.94)}.result{min-height:240px}}
+@media(max-width:600px){.shell{padding-top:12px}.navright .command-trigger{font-size:0;padding:9px 11px}.navright .command-trigger:after{content:"⌘";font-size:14px}.hero{padding:52px 0 28px}.hero h1{font-size:55px;letter-spacing:-4px}.hero-visual{min-height:225px;transform:scale(.78)}.signal-ribbon{margin-bottom:23px}.metrics{gap:10px}.metric{padding:17px}.panel{padding:16px}.editor{min-height:290px}.result{min-height:220px}.section-label{margin-top:39px}.command-backdrop{padding-top:12vh}}
+@media(prefers-reduced-motion:reduce){.ribbon-track,.hero h1 .gradient{animation:none!important}.metric,.feature,.panel{transition:none!important}}
+
 </style></head><body><main class="shell">
-<header class="nav"><div class="brand"><span class="logo">✳</span><span>FlowPilot<br><small>AUTOMATION STUDIO</small></span></div><div class="navright"><span class="chip" id="apiBadge"><i class="pulse"></i> API en connexion</span><span class="chip neutral" id="version">v—</span></div></header>
-<section class="hero"><div><div class="eyebrow">Intelligence en mouvement · Contrôle absolu</div><h1>Make work<br><span class="gradient">flow.</span></h1><p>Le cockpit où vos idées deviennent des automatisations maîtrisées. Concevez vos workflows, visualisez chaque étape et laissez l'IA transformer le chaos en actions claires.</p><div class="hero-actions"><button onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Ouvrir le studio ↘</button><button class="ghost" onclick="document.getElementById('copilot').scrollIntoView({behavior:'smooth'})">Explorer le copilote ✧</button></div></div><div class="hero-visual" aria-hidden="true"><div class="orb"></div><div class="orbit"></div><div class="orbit two"></div><div class="core">✳</div><span class="orbit-label ol1">01 / DESIGN</span><span class="orbit-label ol2">02 / AUTOMATE</span><span class="orbit-label ol3">03 / CONTROL</span></div></section>
+<header class="nav"><div class="brand"><span class="logo">✳</span><span>FlowPilot<br><small>AUTOMATION STUDIO</small></span></div><div class="navright"><button class="ghost command-trigger" id="openCommand" aria-label="Ouvrir la palette de commandes">⌘ K · COMMANDES</button><span class="chip" id="apiBadge"><i class="pulse"></i> API en connexion</span><span class="chip neutral" id="version">v—</span></div></header>
+<section class="hero"><canvas class="signal-canvas" id="signalCanvas" aria-hidden="true"></canvas><div class="hero-copy"><div class="eyebrow">✦ FLOWPILOT / CONTROL PLANE · 2026</div><div class="eyebrow" style="margin-top:13px">Intelligence en mouvement · Contrôle absolu</div><h1>Make work<br><span class="gradient">flow.</span></h1><p>Le cockpit où vos idées deviennent des automatisations maîtrisées. Concevez vos workflows, visualisez chaque étape et laissez l'IA transformer le chaos en actions claires.</p><div class="hero-actions"><button onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Ouvrir le studio ↘</button><button class="ghost" onclick="document.getElementById('copilot').scrollIntoView({behavior:'smooth'})">Explorer le copilote ✧</button></div></div><div class="hero-visual" aria-hidden="true"><div class="orb"></div><div class="orbit"></div><div class="orbit two"></div><div class="core">✳</div><span class="orbit-label ol1">01 / DESIGN</span><span class="orbit-label ol2">02 / AUTOMATE</span><span class="orbit-label ol3">03 / CONTROL</span></div></section>
+<div class="signal-ribbon" aria-label="FlowPilot capabilities"><div class="ribbon-track"><span><b>✳</b> DESIGN WITHOUT LIMITS</span><i>✦</i><span>ORCHESTRATE WITH CLARITY</span><i>✦</i><span><b>01</b> SIMULATE FIRST</span><i>✦</i><span>INTELLIGENCE IN MOTION</span><i>✦</i><span><b>02</b> CONTROL EVERY ACTION</span><i>✦</i><span>DESIGN WITHOUT LIMITS</span><i>✦</i><span>ORCHESTRATE WITH CLARITY</span><i>✦</i><span><b>01</b> SIMULATE FIRST</span><i>✦</i><span>INTELLIGENCE IN MOTION</span><i>✦</i><span><b>02</b> CONTROL EVERY ACTION</span><i>✦</i></div></div>
 <section class="metrics"><div class="metric" style="--glow:rgba(139,255,213,.22)"><em>01 — SAFE BY DESIGN</em><strong>Simulation native</strong><span>Inspectez chaque étape sans appel réseau.</span></div><div class="metric" style="--glow:rgba(115,223,255,.22)"><em>02 — GUARDED NETWORK</em><strong>HTTP sous contrôle</strong><span>HTTPS uniquement · domaines autorisés.</span></div><div class="metric" style="--glow:rgba(168,139,255,.24)"><em>03 — AI AUGMENTED</em><strong>IA intégrée</strong><span>Résumé, classification et extraction de tâches.</span></div></section>
 <div class="section-label" id="studio"><span>◈ Workspace / Orchestration</span><span>STUDIO 01 — LIVE CONSOLE</span></div>
 <section class="workspace"><article class="panel"><div class="panelhead"><div><h2>Workflow designer</h2><p class="sub">Définition JSON · étapes déterministes · variables contextuelles</p></div><span class="chip neutral">JSON / EDITOR</span></div>
@@ -55,6 +143,7 @@ button,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;p
 <div class="section-label" id="copilot"><span>✧ Intelligence / Copilot</span><span>STUDIO 02 — AI ENGINE</span></div>
 <section class="panel ai"><div class="panelhead"><div><h2>Copilote IA</h2><p class="sub">Du contenu brut à une intelligence directement exploitable.</p></div><span class="chip">GEMINI / OPENAI</span></div><div class="ai-grid"><div><textarea id="aiText" placeholder="Collez un brief, un compte rendu, une demande client ou une procédure à analyser…"></textarea><div class="ai-actions"><button id="summarize">✧ Résumer</button><button class="secondary" id="classify">Classifier</button><button class="secondary" id="tasks">Extraire les tâches</button></div></div><div><div class="status" id="aiStatus" aria-live="polite"><span class="dot"></span>Copilote prêt · analyse côté serveur.</div><pre class="result" id="aiOutput">Votre intelligence structurée apparaîtra ici…</pre></div></div></section>
 <section class="features"><div class="feature"><div class="icon">⌁</div><b>Conçu pour être sûr</b><span>Pas de shell, pas de code dynamique, appels HTTP restreints par allowlist exacte.</span></div><div class="feature"><div class="icon">◉</div><b>Chaque action est visible</b><span>Résultats structurés, contexte de workflow et journaux lisibles.</span></div><div class="feature"><div class="icon">✳</div><b>Prêt à s'étendre</b><span>API documentée, formats JSON et intégration IA côté serveur.</span></div></section>
+<div class="command-backdrop" id="commandBackdrop" role="dialog" aria-modal="true" aria-label="Palette de commandes"><div class="command-box"><div class="command-top"><span>✳ FLOWPILOT COMMAND DECK</span><button class="ghost" id="closeCommand" style="padding:5px 9px">ESC</button></div><div class="command-list"><button data-go="studio">Ouvrir le Workflow Designer <small>↗ STUDIO</small></button><button data-go="copilot">Lancer le Copilote IA <small>↗ AI ENGINE</small></button><button data-go="simulate">Simuler le workflow actuel <small>▶ SAFE RUN</small></button><button data-go="docs">Ouvrir la documentation API <small>↗ DOCS</small></button></div><div class="command-hint">NAVIGUEZ PLUS VITE · CTRL / ⌘ + K POUR OUVRIR</div></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer class="foot"><span>© <strong>FlowPilot</strong> · Automation Studio · <span id="footerVersion">v0.3.0</span></span><span><a href="/docs">API Docs ↗</a> · <a href="https://github.com/noelmayele02-droid/assistant-ia">GitHub open source ↗</a></span></footer>
 </main><script>
 const $=id=>document.getElementById(id);const editor=$('workflow'),output=$('output'),runStatus=$('runStatus');let health=null;
@@ -72,5 +161,20 @@ $('liveMode').addEventListener('change',syncMode);
 async function ai(path,button){const text=$('aiText').value;if(!text.trim()){setStatus($('aiStatus'),'Saisissez un texte avant de lancer une analyse.');return}button.disabled=true;setStatus($('aiStatus'),'Analyse IA en cours…');try{const data=await request(path,{text});$('aiOutput').textContent=JSON.stringify(data,null,2);setStatus($('aiStatus'),'✓ Analyse terminée.')}catch(err){$('aiOutput').textContent=JSON.stringify({error:err.message},null,2);setStatus($('aiStatus'),'Analyse indisponible : '+err.message)}finally{button.disabled=false}}
 $('summarize').addEventListener('click',e=>ai('/api/ai/summarize',e.currentTarget));$('classify').addEventListener('click',e=>ai('/api/ai/classify',e.currentTarget));$('tasks').addEventListener('click',e=>ai('/api/ai/tasks',e.currentTarget));
 async function loadHealth(){try{const r=await fetch('/api/health');health=await r.json();if(!r.ok)throw Error('API');$('apiBadge').innerHTML='<i class="pulse"></i> API OPÉRATIONNELLE';$('version').textContent='v'+health.version;$('footerVersion').textContent='v'+health.version;$('liveMode').disabled=!health.capabilities.live_http_execution;$('execute').textContent=health.capabilities.live_http_execution?'Exécuter le workflow':'Exécution réelle verrouillée';if(!health.capabilities.live_http_execution)$('liveNote').textContent='L’exécution réelle est verrouillée par l’administrateur. Configurez les variables serveur dédiées après revue de sécurité.'}catch(e){$('apiBadge').textContent='API INDISPONIBLE'}}
+
+/* Command deck + animated signal field */
+const commandBackdrop=$('commandBackdrop'),toast=$('toast');let toastTimer;
+function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
+function closeCommands(){commandBackdrop.classList.remove('open')}
+function openCommands(){commandBackdrop.classList.add('open')}
+$('openCommand').addEventListener('click',openCommands);$('closeCommand').addEventListener('click',closeCommands);
+commandBackdrop.addEventListener('click',e=>{if(e.target===commandBackdrop)closeCommands()});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCommands()}if(e.key==='Escape')closeCommands()});
+document.querySelectorAll('[data-go]').forEach(btn=>btn.addEventListener('click',()=>{const action=btn.dataset.go;closeCommands();if(action==='studio'||action==='copilot')$(action).scrollIntoView({behavior:'smooth'});if(action==='simulate')$('simulate').click();if(action==='docs')location.href='/docs'}));
+const canvas=$('signalCanvas'),ctx=canvas?.getContext('2d');let particles=[],raf=0;
+function resizeSignal(){if(!canvas||!ctx)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.min(58,Math.floor(rect.width/18))},()=>({x:Math.random()*rect.width,y:Math.random()*rect.height,vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.2,r:Math.random()*1.5+.45}));}
+function drawSignal(){if(!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);for(let i=0;i<particles.length;i++){const p=particles[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(151,220,255,.55)';ctx.fill();for(let j=i+1;j<particles.length;j++){const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d<115){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle='rgba(139,190,255,'+((1-d/115)*.12)+')';ctx.lineWidth=.7;ctx.stroke()}}}raf=requestAnimationFrame(drawSignal)}
+if(canvas&&ctx){resizeSignal();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)drawSignal();addEventListener('resize',resizeSignal,{passive:true})}
+
 syncMode();loadHealth();
 </script></body></html>
