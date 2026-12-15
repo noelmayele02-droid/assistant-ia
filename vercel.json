@@ -1,7 +1,7 @@
 {
   "functions": {
     "api/index.py": {
-      "includeFiles": "index.html,src/flowpilot/**"
+      "includeFiles": "index.html,about.html,src/flowpilot/**"
     }
   }
 }
