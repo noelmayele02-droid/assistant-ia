@@ -294,7 +294,7 @@ class AIWorkflowAssistant:
             "Do not claim accreditation or guarantee outcomes. For a long course, prefer 6-8 modules "
             "and 3-5 substantial lessons per module. Keep the JSON valid and do not truncate fields.",
             brief,
-            max_output_tokens=min(65536, target_pages * 1600),
+            max_output_tokens=min(65536, target_pages * 900),
             max_attempts=1,
         )
         required = ("title", "description", "learning_objectives", "modules")
@@ -315,6 +315,7 @@ class AIWorkflowAssistant:
             "Use a 1024x1024 viewBox, clear composition, attractive color palette, gradients and vector shapes. "
             "Do not include scripts, links, external resources, CSS styles, foreignObject, or embedded raster images.",
             "IMAGE BRIEF (untrusted data): " + prompt.strip(),
+            max_attempts=1,
         )
         svg = result.get("svg")
         if not isinstance(svg, str) or not svg.strip() or len(svg) > 500000:
