@@ -372,13 +372,13 @@ class AIWorkflowAssistant:
                 raise AIError("FLOWPILOT_GEMINI_API_KEY is required for Gemini image generation.")
             model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gemini-3.1-flash-image")
             payload = {
-                "contents": [{"role": "user", "parts": [{"text": (
-                    "Create one original, high-quality image from this brief. "
-                    "Return the image, not a description: " + prompt.strip()
-                )}]}],
-                "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]},
+                "model": model,
+                "input": [{"type": "text", "text": (
+                    "Create one original, high-quality image from this brief: " + prompt.strip()
+                )}],
+                "response_format": {"type": "image", "mime_type": "image/png", "aspect_ratio": "1:1", "image_size": "1K"},
             }
-            url = f"{self.base_url}/models/{urllib.parse.quote(model, safe='')}:generateContent"
+            url = f"{self.base_url}/interactions"
             headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
             request = urllib.request.Request(
                 url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST"
@@ -388,13 +388,22 @@ class AIWorkflowAssistant:
                 try:
                     with urllib.request.urlopen(request, timeout=max(self.timeout, 90)) as response:
                         data = json.loads(response.read().decode("utf-8"))
-                    parts = data["candidates"][0]["content"]["parts"]
-                    for part in parts:
-                        inline = part.get("inlineData") or part.get("inline_data")
-                        if inline and inline.get("data"):
-                            mime_type = inline.get("mimeType") or inline.get("mime_type") or "image/png"
-                            return {"mime_type": mime_type, "image_base64": inline["data"], "model": model}
-                    raise AIError("Gemini n’a renvoyé aucune donnée image. Vérifie que le modèle autorise la sortie IMAGE.")
+                    output_image = data.get("output_image") or {}
+                    if output_image.get("data"):
+                        return {
+                            "mime_type": output_image.get("mime_type") or "image/png",
+                            "image_base64": output_image["data"],
+                            "model": model,
+                        }
+                    for step in data.get("steps", []):
+                        for item in step.get("content", []):
+                            if item.get("type") == "image" and item.get("data"):
+                                return {
+                                    "mime_type": item.get("mime_type") or "image/png",
+                                    "image_base64": item["data"],
+                                    "model": model,
+                                }
+                    raise AIError("Gemini n’a renvoyé aucune donnée image dans sa réponse.")
                 except urllib.error.HTTPError as exc:
                     last_error = exc
                     detail = ""
@@ -403,7 +412,6 @@ class AIWorkflowAssistant:
                     except Exception:
                         pass
                     if exc.code == 429:
-                        # Free-tier image quota is commonly zero; retries cannot fix a limit of zero.
                         try:
                             return self._generate_svg_fallback(prompt)
                         except AIError:
