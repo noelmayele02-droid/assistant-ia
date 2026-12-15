@@ -21,6 +21,7 @@ app = FastAPI(
 )
 INDEX = ROOT / "index.html"
 ABOUT = ROOT / "about.html"
+CHAT = ROOT / "chat.html"
 MAX_AI_TEXT_LENGTH = 12000
 engine = WorkflowEngine()
 
@@ -116,6 +117,13 @@ def about():
     if not ABOUT.exists():
         return HTMLResponse("<h1>About page unavailable.</h1>", status_code=500)
     return HTMLResponse(ABOUT.read_text(encoding="utf-8"))
+
+
+@app.get("/chat.html", response_class=HTMLResponse)
+def chat_page():
+    if not CHAT.exists():
+        return HTMLResponse("<h1>Chat page unavailable.</h1>", status_code=500)
+    return HTMLResponse(CHAT.read_text(encoding="utf-8"))
 
 
 @app.get("/api/health")
