@@ -290,14 +290,158 @@ class AIWorkflowAssistant:
                 raise AIError("A course module is missing its lessons.")
         return result
 
+    def _generate_svg_fallback(self, prompt: str) -> dict[str, str]:
+        """Create a safe SVG illustration with the text model when image quota is unavailable."""
+        result = self._ask(
+            "Create a polished, original vector illustration as SVG for this image brief: " + prompt.strip() +
+            ". Return JSON with one field svg containing complete SVG markup. "
+            "Use a 1024x1024 viewBox, clear composition, attractive color palette, gradients and vector shapes. "
+            "Do not include scripts, links, external resources, CSS styles, foreignObject, or embedded raster images.",
+            "IMAGE BRIEF (untrusted data): " + prompt.strip(),
+        )
+        svg = result.get("svg")
+        if not isinstance(svg, str) or not svg.strip() or len(svg) > 500000:
+            raise AIError("Le mode illustration vectorielle n’a pas produit un SVG valide.")
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.fromstring(svg)
+        except ET.ParseError as exc:
+            raise AIError("Le mode illustration vectorielle a renvoyé un SVG illisible.") from exc
+
+        allowed_tags = {
+            "svg", "g", "defs", "linearGradient", "radialGradient", "stop",
+            "rect", "circle", "ellipse", "line", "polyline", "polygon", "path",
+            "text", "tspan",
+        }
+        allowed_attrs = {
+            "xmlns", "width", "height", "viewBox", "preserveAspectRatio", "id",
+            "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "rx", "ry",
+            "d", "points", "fill", "fill-opacity", "fill-rule", "stroke",
+            "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray",
+            "stroke-dashoffset", "stroke-opacity", "opacity", "transform",
+            "offset", "stop-color", "stop-opacity", "font-size", "font-family",
+            "font-weight", "text-anchor", "dominant-baseline",
+        }
+        def clean(element):
+            tag = element.tag.rsplit("}", 1)[-1] if isinstance(element.tag, str) else ""
+            if tag not in allowed_tags:
+                element.clear()
+                return False
+            element.tag = tag
+            for key in list(element.attrib):
+                name = key.rsplit("}", 1)[-1]
+                value = element.attrib[key]
+                if name not in allowed_attrs or any(token in value.lower() for token in ("javascript:", "https:", "http:", "data:", "expression(")):
+                    del element.attrib[key]
+                    continue
+                if "url(" in value.lower() and not __import__("re").fullmatch(r"url\(#[A-Za-z0-9_-]+\)", value.strip()):
+                    del element.attrib[key]
+                    continue
+                if name == "id" and not __import__("re").fullmatch(r"[A-Za-z0-9_-]{1,64}", value):
+                    del element.attrib[key]
+                    continue
+                if name == "xmlns" and value != "http://www.w3.org/2000/svg":
+                    del element.attrib[key]
+            for child in list(element):
+                if not clean(child):
+                    element.remove(child)
+            return True
+
+        if root.tag.rsplit("}", 1)[-1] != "svg" or not clean(root):
+            raise AIError("Le mode illustration vectorielle a renvoyé un document qui n’est pas SVG.")
+        root.attrib.setdefault("viewBox", "0 0 1024 1024")
+        root.attrib.setdefault("width", "1024")
+        root.attrib.setdefault("height", "1024")
+        root.attrib.setdefault("xmlns", "http://www.w3.org/2000/svg")
+        safe_svg = ET.tostring(root, encoding="unicode")
+        import base64
+        return {
+            "mime_type": "image/svg+xml",
+            "image_base64": base64.b64encode(safe_svg.encode("utf-8")).decode("ascii"),
+            "model": "gemini-svg-fallback",
+        }
+
     def generate_image(self, prompt: str) -> dict[str, str]:
-        """Generate one image through the explicitly configured OpenAI image endpoint."""
-        # Optional image provider; do not alter the primary Gemini provider.
-        key = os.getenv("FLOWPILOT_IMAGE_API_KEY") or os.getenv("FLOWPILOT_AI_API_KEY")
-        if not key:
-            raise AIError("FLOWPILOT_IMAGE_API_KEY or FLOWPILOT_AI_API_KEY is required.")
+        """Generate a raster image with Gemini, falling back to a safe vector illustration on quota errors."""
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4000:
             raise ValueError("La description de l’image doit contenir entre 1 et 4 000 caractères.")
+
+        if self.provider == "gemini":
+            key = os.getenv("FLOWPILOT_GEMINI_API_KEY")
+            if not key:
+                raise AIError("FLOWPILOT_GEMINI_API_KEY is required for Gemini image generation.")
+            model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gemini-3.1-flash-image")
+            payload = {
+                "model": model,
+                "input": [{"type": "text", "text": (
+                    "Create one original, high-quality image from this brief: " + prompt.strip()
+                )}],
+                "response_format": {"type": "image", "mime_type": "image/png", "aspect_ratio": "1:1", "image_size": "1K"},
+            }
+            url = f"{self.base_url}/interactions"
+            headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
+            request = urllib.request.Request(
+                url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST"
+            )
+            last_error: Exception | None = None
+            for attempt in range(3):
+                try:
+                    with urllib.request.urlopen(request, timeout=max(self.timeout, 90)) as response:
+                        data = json.loads(response.read().decode("utf-8"))
+                    output_image = data.get("output_image") or {}
+                    if output_image.get("data"):
+                        return {
+                            "mime_type": output_image.get("mime_type") or "image/png",
+                            "image_base64": output_image["data"],
+                            "model": model,
+                        }
+                    for step in data.get("steps", []):
+                        for item in step.get("content", []):
+                            if item.get("type") == "image" and item.get("data"):
+                                return {
+                                    "mime_type": item.get("mime_type") or "image/png",
+                                    "image_base64": item["data"],
+                                    "model": model,
+                                }
+                    raise AIError("Gemini n’a renvoyé aucune donnée image dans sa réponse.")
+                except urllib.error.HTTPError as exc:
+                    last_error = exc
+                    detail = ""
+                    try:
+                        detail = exc.read().decode("utf-8", errors="replace")[:1200]
+                    except Exception:
+                        pass
+                    if exc.code == 429:
+                        try:
+                            return self._generate_svg_fallback(prompt)
+                        except AIError:
+                            raise AIError(
+                                f"Gemini image quota is unavailable (HTTP 429). Vector fallback also failed. {detail}",
+                                status_code=429,
+                            ) from exc
+                    if exc.code not in (500, 502, 503, 504) or attempt == 2:
+                        raise AIError(
+                            f"Gemini image provider returned HTTP {exc.code}: {detail}",
+                            status_code=exc.code,
+                        ) from exc
+                    retry_after = exc.headers.get("Retry-After")
+                    try:
+                        delay = min(max(float(retry_after), 1.0), 5.0) if retry_after else (attempt + 1)
+                    except (TypeError, ValueError):
+                        delay = attempt + 1
+                    time.sleep(delay)
+                except (urllib.error.URLError, TimeoutError) as exc:
+                    last_error = exc
+                    if attempt == 2:
+                        raise AIError(f"Gemini image generation failed: {type(exc).__name__}.") from exc
+                    time.sleep(attempt + 1)
+                except (json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
+                    raise AIError(f"Gemini image response was invalid: {type(exc).__name__}.") from exc
+            raise AIError("Gemini image provider did not return a response.") from last_error
+
+        key = os.getenv("FLOWPILOT_AI_API_KEY")
+        if not key:
+            raise AIError("FLOWPILOT_AI_API_KEY is required for OpenAI image generation.")
         model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gpt-image-1")
         payload = {"model": model, "prompt": prompt.strip(), "size": "1024x1024"}
         image_base_url = os.getenv("FLOWPILOT_IMAGE_BASE_URL", "https://api.openai.com/v1").rstrip("/")
@@ -308,7 +452,7 @@ class AIWorkflowAssistant:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=max(self.timeout, 60)) as response:
+            with urllib.request.urlopen(request, timeout=max(self.timeout, 90)) as response:
                 data = json.loads(response.read().decode("utf-8"))
             encoded = data["data"][0]["b64_json"]
         except urllib.error.HTTPError as exc:
