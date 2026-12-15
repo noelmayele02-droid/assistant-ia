@@ -265,6 +265,60 @@ class AIWorkflowAssistant:
             raise AIError("AI vision response lists have an invalid schema.")
         return result
 
+
+    def generate_course(self, topic: str, *, level: str = "Débutant", audience: str = "Grand public", duration: str = "4 semaines", language: str = "français") -> dict[str, Any]:
+        """Create a structured, teachable course outline with lessons and exercises."""
+        brief = json.dumps({"topic": topic, "level": level, "audience": audience, "duration": duration, "language": language}, ensure_ascii=False)
+        result = self._ask(
+            "Create a complete, pedagogically sound course in the requested language. "
+            "Return JSON with title, subtitle, description, learning_objectives (array of strings), "
+            "prerequisites (array of strings), modules (array of objects). Each module must contain "
+            "title, objectives (array), lessons (array of objects with title, content, examples (array), "
+            "exercises (array)), and assessment (string). Also return final_project (string), "
+            "quiz (array of objects with question, answer, explanation), and glossary (array of objects "
+            "with term and definition). Include practical examples and progressive explanations. "
+            "Do not claim accreditation or guarantee outcomes. Aim for 3-6 modules and 2-4 lessons per module.",
+            brief,
+        )
+        required = ("title", "description", "learning_objectives", "modules")
+        if not isinstance(result, dict) or not all(result.get(k) for k in required):
+            raise AIError("Generated course has an incomplete structure.")
+        if not isinstance(result["modules"], list) or not 1 <= len(result["modules"]) <= 8:
+            raise AIError("Generated course modules have an invalid structure.")
+        for module in result["modules"]:
+            if not isinstance(module, dict) or not isinstance(module.get("lessons"), list):
+                raise AIError("A course module is missing its lessons.")
+        return result
+
+    def generate_image(self, prompt: str) -> dict[str, str]:
+        """Generate one image through the explicitly configured OpenAI image endpoint."""
+        if self.provider != "openai":
+            raise AIError("La génération d’images nécessite FLOWPILOT_AI_PROVIDER=openai et une clé OpenAI autorisée.")
+        key = os.getenv("FLOWPILOT_IMAGE_API_KEY") or self.api_key
+        if not key:
+            raise AIError("FLOWPILOT_IMAGE_API_KEY or FLOWPILOT_AI_API_KEY is required.")
+        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4000:
+            raise ValueError("La description de l’image doit contenir entre 1 et 4 000 caractères.")
+        model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gpt-image-1")
+        payload = {"model": model, "prompt": prompt.strip(), "size": "1024x1024"}
+        request = urllib.request.Request(
+            f"{self.base_url}/images/generations",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=max(self.timeout, 60)) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            encoded = data["data"][0]["b64_json"]
+        except urllib.error.HTTPError as exc:
+            raise AIError(f"Image provider returned HTTP {exc.code}.", status_code=exc.code) from exc
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
+            raise AIError(f"Image generation failed: {type(exc).__name__}.") from exc
+        if not isinstance(encoded, str) or not encoded:
+            raise AIError("Image provider returned no image data.")
+        return {"mime_type": "image/png", "image_base64": encoded, "model": model}
+
     def chat(self, text: str) -> dict[str, Any]:
         result = self._ask(
             "You are FlowPilot Intelligence, a thoughtful, capable French-first cognitive copilot. "
