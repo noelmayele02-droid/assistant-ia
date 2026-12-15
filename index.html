@@ -105,11 +105,79 @@ button.ghost{border-color:rgba(159,178,255,.2)}
 @media(max-width:600px){.shell{padding-top:12px}.navright .command-trigger{font-size:0;padding:9px 11px}.navright .command-trigger:after{content:"⌘";font-size:14px}.hero{padding:52px 0 28px}.hero h1{font-size:55px;letter-spacing:-4px}.hero-visual{min-height:225px;transform:scale(.78)}.signal-ribbon{margin-bottom:23px}.metrics{gap:10px}.metric{padding:17px}.panel{padding:16px}.editor{min-height:290px}.result{min-height:220px}.section-label{margin-top:39px}.command-backdrop{padding-top:12vh}}
 @media(prefers-reduced-motion:reduce){.ribbon-track,.hero h1 .gradient{animation:none!important}.metric,.feature,.panel{transition:none!important}}
 
+
+/* VISUAL STORIES / IMAGE GALLERY + CAROUSEL */
+.showcase{margin:8px 0 42px;position:relative}
+.showcase-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 2px 18px}
+.showcase-kicker{font:500 10px var(--mono);letter-spacing:2px;color:var(--acid);text-transform:uppercase}
+.showcase-title{font-size:clamp(27px,4vw,43px);line-height:1.04;letter-spacing:-2px;margin:8px 0 7px;font-weight:900}
+.showcase-copy{color:#9eabc9;font-size:13px;max-width:560px;margin:0}
+.carousel-shell{position:relative;overflow:hidden;border:1px solid rgba(158,178,255,.18);border-radius:24px;background:linear-gradient(145deg,rgba(20,26,54,.9),rgba(7,11,26,.94));box-shadow:0 28px 90px rgba(0,0,0,.25)}
+.story-track{display:flex;transition:transform .65s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.story-slide{position:relative;flex:0 0 100%;min-height:clamp(280px,42vw,490px);overflow:hidden;isolation:isolate}
+.story-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:saturate(.88);transform:scale(1.015);transition:transform 1.2s ease}
+.story-slide:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,7,18,.94) 0%,rgba(4,7,18,.76) 42%,rgba(4,7,18,.08) 100%),linear-gradient(0deg,rgba(4,7,18,.35),transparent 55%)}
+.story-slide.active img{transform:scale(1.055)}
+.story-content{position:absolute;left:clamp(22px,5vw,62px);bottom:clamp(25px,5vw,58px);max-width:520px}
+.story-index{display:inline-flex;align-items:center;gap:9px;color:#d4ffad;font:10px var(--mono);letter-spacing:1.7px;text-transform:uppercase}
+.story-index:before{content:"";width:22px;height:1px;background:currentColor}
+.story-content h3{font-size:clamp(28px,4.7vw,54px);line-height:1.02;letter-spacing:-2.7px;margin:14px 0 12px;max-width:490px}
+.story-content p{color:#c0c9df;font-size:13px;line-height:1.8;max-width:430px;margin:0 0 19px}
+.story-content a{display:inline-flex;align-items:center;gap:9px;color:#eaffd7;font:11px var(--mono);letter-spacing:.7px;text-transform:uppercase;border-bottom:1px solid rgba(200,255,133,.4);padding-bottom:6px}
+.carousel-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;border-top:1px solid rgba(158,178,255,.13)}
+.carousel-arrows{display:flex;gap:8px}
+.carousel-arrow{width:39px;height:39px;padding:0;display:grid;place-items:center;border:1px solid rgba(158,178,255,.22);border-radius:50%;background:rgba(255,255,255,.045);color:#eaf1ff;box-shadow:none;font-size:18px}
+.carousel-arrow:hover{background:rgba(139,232,255,.13);border-color:rgba(139,232,255,.45)}
+.carousel-dots{display:flex;gap:7px;align-items:center}
+.carousel-dot{width:7px;height:7px;border-radius:20px;padding:0;background:#64708e;box-shadow:none;transition:width .25s,background .25s}
+.carousel-dot[aria-current="true"]{width:27px;background:linear-gradient(90deg,#c8ff85,#8be8ff)}
+.carousel-count{color:#8794b6;font:10px var(--mono);letter-spacing:1px}
+.gallery-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 2px 13px}
+.gallery-head h3{font-size:14px;letter-spacing:-.3px;margin:0}
+.gallery-head span{font:10px var(--mono);letter-spacing:1px;color:#8492b5}
+.image-gallery{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:11px}
+.gallery-tile{position:relative;display:block;min-width:0;height:clamp(125px,17vw,205px);padding:0;overflow:hidden;border:1px solid rgba(158,178,255,.17);border-radius:16px;background:#11182d;box-shadow:none;text-align:left}
+.gallery-tile:first-child{height:clamp(145px,19vw,225px)}
+.gallery-tile img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .4s;filter:saturate(.82) brightness(.82)}
+.gallery-tile:hover img{transform:scale(1.08);filter:saturate(1.05) brightness(1)}
+.gallery-tile:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(3,6,16,.8))}
+.gallery-caption{position:absolute;z-index:1;left:13px;right:10px;bottom:11px;color:#f1f5ff;font-size:10px;font-weight:800;letter-spacing:.2px}
+.gallery-caption small{display:block;color:#aebbd7;font:9px var(--mono);margin-top:3px}
+.lightbox{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(2,4,12,.92);backdrop-filter:blur(18px)}
+.lightbox.open{display:flex}
+.lightbox figure{position:relative;width:min(1100px,100%);margin:0}
+.lightbox img{display:block;width:100%;max-height:82vh;object-fit:contain;border-radius:14px;box-shadow:0 25px 100px #000}
+.lightbox figcaption{color:#d5def5;font:11px var(--mono);padding:12px 3px}
+.lightbox-close{position:absolute;right:0;top:-47px;width:38px;height:38px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.22);box-shadow:none}
+@media(max-width:760px){.showcase-head{align-items:flex-start;flex-direction:column}.story-slide{min-height:390px}.story-slide:after{background:linear-gradient(0deg,rgba(4,7,18,.96),rgba(4,7,18,.25) 90%)}.story-content{left:22px;right:22px;bottom:26px}.image-gallery{grid-template-columns:1fr 1fr}.gallery-tile,.gallery-tile:first-child{height:155px}.gallery-tile:first-child{grid-column:span 2;height:205px}}
+@media(prefers-reduced-motion:reduce){.story-track,.story-slide img,.gallery-tile img,.carousel-dot{transition:none!important}}
+
 </style></head><body><main class="shell">
 <header class="nav"><div class="brand"><span class="logo">✳</span><span>FlowPilot<br><small>AUTOMATION STUDIO</small></span></div><div class="navright"><button class="ghost command-trigger" id="openCommand" aria-label="Ouvrir la palette de commandes">⌘ K · COMMANDES</button><span class="chip" id="apiBadge"><i class="pulse"></i> API en connexion</span><span class="chip neutral" id="version">v—</span></div></header>
 <section class="hero"><canvas class="signal-canvas" id="signalCanvas" aria-hidden="true"></canvas><div class="hero-copy"><div class="eyebrow">✦ FLOWPILOT / CONTROL PLANE · 2026</div><div class="eyebrow" style="margin-top:13px">Intelligence en mouvement · Contrôle absolu</div><h1>Make work<br><span class="gradient">flow.</span></h1><p>Le cockpit où vos idées deviennent des automatisations maîtrisées. Concevez vos workflows, visualisez chaque étape et laissez l'IA transformer le chaos en actions claires.</p><div class="hero-actions"><button onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Ouvrir le studio ↘</button><button class="ghost" onclick="document.getElementById('copilot').scrollIntoView({behavior:'smooth'})">Explorer le copilote ✧</button></div></div><div class="hero-visual" aria-hidden="true"><div class="orb"></div><div class="orbit"></div><div class="orbit two"></div><div class="core">✳</div><span class="orbit-label ol1">01 / DESIGN</span><span class="orbit-label ol2">02 / AUTOMATE</span><span class="orbit-label ol3">03 / CONTROL</span></div></section>
 <div class="signal-ribbon" aria-label="FlowPilot capabilities"><div class="ribbon-track"><span><b>✳</b> DESIGN WITHOUT LIMITS</span><i>✦</i><span>ORCHESTRATE WITH CLARITY</span><i>✦</i><span><b>01</b> SIMULATE FIRST</span><i>✦</i><span>INTELLIGENCE IN MOTION</span><i>✦</i><span><b>02</b> CONTROL EVERY ACTION</span><i>✦</i><span>DESIGN WITHOUT LIMITS</span><i>✦</i><span>ORCHESTRATE WITH CLARITY</span><i>✦</i><span><b>01</b> SIMULATE FIRST</span><i>✦</i><span>INTELLIGENCE IN MOTION</span><i>✦</i><span><b>02</b> CONTROL EVERY ACTION</span><i>✦</i></div></div>
 <section class="metrics"><div class="metric" style="--glow:rgba(139,255,213,.22)"><em>01 — SAFE BY DESIGN</em><strong>Simulation native</strong><span>Inspectez chaque étape sans appel réseau.</span></div><div class="metric" style="--glow:rgba(115,223,255,.22)"><em>02 — GUARDED NETWORK</em><strong>HTTP sous contrôle</strong><span>HTTPS uniquement · domaines autorisés.</span></div><div class="metric" style="--glow:rgba(168,139,255,.24)"><em>03 — AI AUGMENTED</em><strong>IA intégrée</strong><span>Résumé, classification et extraction de tâches.</span></div></section>
+
+<section class="showcase" id="visual-world" aria-label="Univers visuel FlowPilot">
+  <div class="showcase-head"><div><div class="showcase-kicker">✦ The FlowPilot visual universe</div><h2 class="showcase-title">A new dimension<br>for work in motion.</h2><p class="showcase-copy">Explorez l'univers FlowPilot : orchestration intelligente, systèmes connectés et automatisations qui prennent vie. Faites défiler les scènes, ouvrez les images en grand.</p></div><span class="chip neutral">VISUAL EXPERIENCE / 01</span></div>
+  <div class="carousel-shell" aria-roledescription="carrousel" aria-label="Scènes FlowPilot">
+    <div class="story-track" id="storyTrack">
+      <article class="story-slide active" aria-label="1 sur 3"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1800&q=88" alt="Planète Terre et réseaux lumineux vus depuis l'espace" fetchpriority="high"><div class="story-content"><span class="story-index">01 / Connected intelligence</span><h3>Everything,<br>in perfect sync.</h3><p>Une vision unifiée de vos systèmes, de vos données et de vos opérations. Chaque signal trouve sa place.</p><a href="#studio">Explore the control plane ↗</a></div></article>
+      <article class="story-slide" aria-label="2 sur 3"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1800&q=88" alt="Circuit électronique et composants de haute technologie" loading="lazy"><div class="story-content"><span class="story-index">02 / Engineered precision</span><h3>Designed to<br>move with purpose.</h3><p>Des workflows lisibles, des étapes maîtrisées et une architecture pensée pour garder le contrôle.</p><a href="#studio">Build your next flow ↗</a></div></article>
+      <article class="story-slide" aria-label="3 sur 3"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1800&q=88" alt="Infrastructure de serveurs éclairée en bleu" loading="lazy"><div class="story-content"><span class="story-index">03 / Infrastructure in motion</span><h3>Powerful systems.<br>Human clarity.</h3><p>Une puissance technique rendue compréhensible : observez, simulez et avancez avec confiance.</p><a href="#copilot">Meet your AI copilot ↗</a></div></article>
+    </div>
+    <div class="carousel-controls"><div class="carousel-arrows"><button class="carousel-arrow" id="storyPrev" aria-label="Image précédente">←</button><button class="carousel-arrow" id="storyNext" aria-label="Image suivante">→</button></div><div class="carousel-dots" id="storyDots"><button class="carousel-dot" aria-label="Aller à la scène 1" aria-current="true"></button><button class="carousel-dot" aria-label="Aller à la scène 2" aria-current="false"></button><button class="carousel-dot" aria-label="Aller à la scène 3" aria-current="false"></button></div><span class="carousel-count" id="storyCount">01 / 03</span></div>
+  </div>
+  <div class="gallery-head"><h3>Inside the FlowPilot universe</h3><span>CURATED IMAGE GALLERY · 04 FRAMES</span></div>
+  <div class="image-gallery" id="imageGallery">
+    <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1800&q=90" data-caption="Human collaboration / Shared intelligence"><img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=82" alt="Équipe en collaboration autour de la technologie" loading="lazy"><span class="gallery-caption">Human collaboration<small>SHARED INTELLIGENCE</small></span></button>
+    <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1800&q=90" data-caption="Digital foundations / Engineered precision"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=82" alt="Détail d'une carte électronique" loading="lazy"><span class="gallery-caption">Digital foundations<small>ENGINEERED PRECISION</small></span></button>
+    <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1800&q=90" data-caption="Infrastructure / Always in motion"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=700&q=82" alt="Rangée de serveurs dans un centre de données" loading="lazy"><span class="gallery-caption">Infrastructure<small>ALWAYS IN MOTION</small></span></button>
+    <button class="gallery-tile" data-full="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1800&q=90" data-caption="Global networks / One connected world"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=700&q=82" alt="Vue de la Terre et réseaux mondiaux" loading="lazy"><span class="gallery-caption">Global networks<small>ONE CONNECTED WORLD</small></span></button>
+  </div>
+</section>
+<div class="lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Aperçu de l'image"><figure><button class="lightbox-close" id="lightboxClose" aria-label="Fermer">×</button><img id="lightboxImage" alt=""><figcaption id="lightboxCaption"></figcaption></figure></div>
+
 <div class="section-label" id="studio"><span>◈ Workspace / Orchestration</span><span>STUDIO 01 — LIVE CONSOLE</span></div>
 <section class="workspace"><article class="panel"><div class="panelhead"><div><h2>Workflow designer</h2><p class="sub">Définition JSON · étapes déterministes · variables contextuelles</p></div><span class="chip neutral">JSON / EDITOR</span></div>
 <div class="run-track"><span class="track-node"><i>01</i> INPUT</span><span class="track-line"></span><span class="track-node"><i>02</i> PROCESS</span><span class="track-line"></span><span class="track-node"><i>03</i> OUTPUT</span></div>
@@ -175,6 +243,17 @@ const canvas=$('signalCanvas'),ctx=canvas?.getContext('2d');let particles=[],raf
 function resizeSignal(){if(!canvas||!ctx)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.min(58,Math.floor(rect.width/18))},()=>({x:Math.random()*rect.width,y:Math.random()*rect.height,vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.2,r:Math.random()*1.5+.45}));}
 function drawSignal(){if(!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);for(let i=0;i<particles.length;i++){const p=particles[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(151,220,255,.55)';ctx.fill();for(let j=i+1;j<particles.length;j++){const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d<115){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle='rgba(139,190,255,'+((1-d/115)*.12)+')';ctx.lineWidth=.7;ctx.stroke()}}}raf=requestAnimationFrame(drawSignal)}
 if(canvas&&ctx){resizeSignal();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)drawSignal();addEventListener('resize',resizeSignal,{passive:true})}
+
+
+/* Editorial carousel, gallery lightbox and keyboard controls */
+const storyTrack=$('storyTrack'),storySlides=[...document.querySelectorAll('.story-slide')],storyDots=[...document.querySelectorAll('.carousel-dot')];let storyIndex=0;
+function showStory(next){storyIndex=(next+storySlides.length)%storySlides.length;storyTrack.style.transform='translateX(-'+(storyIndex*100)+'%)';storySlides.forEach((slide,i)=>{slide.classList.toggle('active',i===storyIndex);slide.setAttribute('aria-hidden',i===storyIndex?'false':'true')});storyDots.forEach((dot,i)=>dot.setAttribute('aria-current',i===storyIndex?'true':'false'));$('storyCount').textContent=String(storyIndex+1).padStart(2,'0')+' / 03'}
+$('storyPrev').addEventListener('click',()=>showStory(storyIndex-1));$('storyNext').addEventListener('click',()=>showStory(storyIndex+1));storyDots.forEach((dot,i)=>dot.addEventListener('click',()=>showStory(i)));showStory(0);
+const lightbox=$('imageLightbox');
+function closeLightbox(){lightbox.classList.remove('open')}
+document.querySelectorAll('.gallery-tile').forEach(tile=>tile.addEventListener('click',()=>{$('lightboxImage').src=tile.dataset.full;$('lightboxImage').alt=tile.querySelector('img').alt;$('lightboxCaption').textContent=tile.dataset.caption;lightbox.classList.add('open');$('lightboxClose').focus()}));
+$('lightboxClose').addEventListener('click',closeLightbox);lightbox.addEventListener('click',e=>{if(e.target===lightbox)closeLightbox()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox();if(e.key==='ArrowRight'&&!lightbox.classList.contains('open'))showStory(storyIndex+1);if(e.key==='ArrowLeft'&&!lightbox.classList.contains('open'))showStory(storyIndex-1)});
 
 syncMode();loadHealth();
 </script></body></html>
