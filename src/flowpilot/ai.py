@@ -169,7 +169,7 @@ class AIWorkflowAssistant:
             "An http step requires an HTTPS url, method from GET/POST/PUT/PATCH/DELETE, and may include "
             "json object, headers object, and timeout between 1 and 20. Never invent credentials, API keys, "
             "private endpoints, or claim that a real action has run. Use obvious placeholders such as "
-            "{{{{secret.API_TOKEN}}}} only when necessary and explain them in warnings. Prefer log and set "
+            "{{secret.API_TOKEN}} only when necessary and explain them in warnings. Prefer log and set "
             "steps when a real external integration is not explicitly specified. Keep workflows to 2-12 steps. "
             "Return a complete workflow object even when the brief is underspecified; state assumptions in warnings.",
             text,
