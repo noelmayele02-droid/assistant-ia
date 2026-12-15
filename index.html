@@ -152,6 +152,27 @@ button.ghost{border-color:rgba(159,178,255,.2)}
 @media(max-width:760px){.showcase-head{align-items:flex-start;flex-direction:column}.story-slide{min-height:390px}.story-slide:after{background:linear-gradient(0deg,rgba(4,7,18,.96),rgba(4,7,18,.25) 90%)}.story-content{left:22px;right:22px;bottom:26px}.image-gallery{grid-template-columns:1fr 1fr}.gallery-tile,.gallery-tile:first-child{height:155px}.gallery-tile:first-child{grid-column:span 2;height:205px}}
 @media(prefers-reduced-motion:reduce){.story-track,.story-slide img,.gallery-tile img,.carousel-dot{transition:none!important}}
 
+
+/* PREMIUM HERO REFINEMENT — clean hierarchy, no overlapping visual layer */
+.hero{grid-template-columns:minmax(0,1.08fr) minmax(300px,.72fr);gap:clamp(26px,4vw,72px);min-height:clamp(500px,48vw,650px);padding:clamp(62px,7vw,100px) 0 58px;align-items:center}
+.hero-copy{z-index:4;min-width:0;max-width:790px}
+.hero .eyebrow{font-size:10px;line-height:1.6;letter-spacing:2.3px}
+.hero h1{max-width:820px;font-size:clamp(64px,8.2vw,116px);line-height:.94;letter-spacing:-.078em;margin:27px 0 25px;text-wrap:balance}
+.hero h1 .gradient{display:inline-block;padding-right:.08em;filter:drop-shadow(0 8px 34px rgba(139,232,255,.15))}
+.hero p{max-width:610px;font-size:clamp(15px,1.35vw,18px);line-height:1.85;color:#b8c2df}
+.hero-actions{gap:13px;margin-top:35px}
+.hero-actions button{min-height:54px;padding:0 23px;border-radius:15px;font-size:13px;letter-spacing:-.1px}
+.hero-actions button:first-child{box-shadow:0 12px 38px rgba(139,232,255,.15),inset 0 1px 0 rgba(255,255,255,.4)}
+.hero-actions button.ghost{background:rgba(255,255,255,.035);border-color:rgba(170,185,255,.24);backdrop-filter:blur(16px)}
+.hero-visual{min-width:0;min-height:390px;z-index:1;transform:scale(.96);overflow:visible}
+.hero-visual .orb{width:min(350px,34vw);height:min(350px,34vw)}
+.hero-visual .orbit{max-width:100%}
+.hero:before{inset:8% -3% 0 25%;opacity:.8}
+.hero .signal-canvas{z-index:0;opacity:.34}
+@media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr);min-height:0;padding:62px 0 48px;gap:0}.hero-copy{max-width:850px}.hero-visual,.hero .signal-canvas{display:none!important}.hero h1{font-size:clamp(64px,10.5vw,96px);max-width:780px}.hero p{max-width:760px}}
+@media(max-width:600px){.hero{padding:48px 0 38px}.hero .eyebrow{font-size:9px;letter-spacing:1.5px}.hero h1{font-size:clamp(52px,13vw,72px);letter-spacing:-.075em;margin:22px 0 19px}.hero p{font-size:14px;line-height:1.8}.hero-actions{display:grid;grid-template-columns:1fr;gap:10px}.hero-actions button{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.hero h1 .gradient{animation:none}}
+
 </style></head><body><main class="shell">
 <header class="nav"><div class="brand"><span class="logo">✳</span><span>FlowPilot<br><small>AUTOMATION STUDIO</small></span></div><div class="navright"><button class="ghost command-trigger" id="openCommand" aria-label="Ouvrir la palette de commandes">⌘ K · COMMANDES</button><span class="chip" id="apiBadge"><i class="pulse"></i> API en connexion</span><span class="chip neutral" id="version">v—</span></div></header>
 <section class="hero"><canvas class="signal-canvas" id="signalCanvas" aria-hidden="true"></canvas><div class="hero-copy"><div class="eyebrow">✦ FLOWPILOT / CONTROL PLANE · 2026</div><div class="eyebrow" style="margin-top:13px">Intelligence en mouvement · Contrôle absolu</div><h1>Make work<br><span class="gradient">flow.</span></h1><p>Le cockpit où vos idées deviennent des automatisations maîtrisées. Concevez vos workflows, visualisez chaque étape et laissez l'IA transformer le chaos en actions claires.</p><div class="hero-actions"><button onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Ouvrir le studio ↘</button><button class="ghost" onclick="document.getElementById('copilot').scrollIntoView({behavior:'smooth'})">Explorer le copilote ✧</button></div></div><div class="hero-visual" aria-hidden="true"><div class="orb"></div><div class="orbit"></div><div class="orbit two"></div><div class="core">✳</div><span class="orbit-label ol1">01 / DESIGN</span><span class="orbit-label ol2">02 / AUTOMATE</span><span class="orbit-label ol3">03 / CONTROL</span></div></section>
