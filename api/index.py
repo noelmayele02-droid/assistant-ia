@@ -337,7 +337,7 @@ def scan_to_pdf(payload: dict):
 def ai_course_export(payload: CourseExportRequest):
     """Generate a structured course and export it as a PDF or DOCX."""
     try:
-        course = get_ai_assistant(timeout=240).generate_course(
+        course = get_ai_assistant(timeout=50).generate_course(
             payload.topic, level=payload.level, audience=payload.audience,
             duration=payload.duration, language=payload.language,
             target_pages=payload.target_pages,
