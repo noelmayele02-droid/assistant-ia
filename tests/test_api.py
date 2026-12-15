@@ -296,6 +296,9 @@ def test_image_generation_is_independent_from_gemini_provider(monkeypatch):
     assert result["image_base64"] == base64.b64encode(b"png-bytes").decode()
     assert calls[0].full_url == "https://generativelanguage.googleapis.com/v1beta/interactions"
     assert calls[0].headers["X-goog-api-key"] == "gemini-test-key"
+    import json as _json
+    request_payload = _json.loads(calls[0].data.decode())
+    assert request_payload["response_format"] == {"type": "image", "mime_type": "image/png", "aspect_ratio": "1:1", "image_size": "1K"}
 
 
 def test_gemini_image_generation_uses_gemini_key_and_native_image_model(monkeypatch):
