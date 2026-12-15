@@ -176,3 +176,36 @@ def test_attachment_text_extraction_rejects_invalid_utf8():
     with pytest.raises(HTTPException) as exc:
         index.extract_attachment_text("notes.txt", bytes([255, 254]))
     assert exc.value.status_code == 422
+
+
+def test_nexus_page_is_served():
+    assert b"FlowPilot Nexus" in index.nexus_page().body
+
+
+def test_ai_workflow_route_validates_generated_workflow(monkeypatch):
+    expected = {
+        "workflow": {"name": "Generated", "inputs": {}, "steps": [
+            {"id": "start", "type": "log", "message": "Prepare"}
+        ]},
+        "explanation": "A safe local workflow.",
+        "warnings": [],
+    }
+    calls = []
+    def fake_run_ai_tool(method, text):
+        calls.append((method, text))
+        return expected
+    monkeypatch.setattr(index, "run_ai_tool", fake_run_ai_tool)
+    result = index.ai_workflow(index.AITextRequest(text="Prepare a report"))
+    assert result == expected
+    assert calls == [("generate_workflow", "Prepare a report")]
+
+
+def test_ai_workflow_route_rejects_invalid_generated_workflow(monkeypatch):
+    monkeypatch.setattr(index, "run_ai_tool", lambda *_: {
+        "workflow": {"name": "Bad", "steps": [{"id": "x", "type": "shell"}]},
+        "explanation": "unsafe",
+        "warnings": [],
+    })
+    with pytest.raises(HTTPException) as exc:
+        index.ai_workflow(index.AITextRequest(text="Run a shell command"))
+    assert exc.value.status_code == 502
