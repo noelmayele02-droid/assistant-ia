@@ -376,7 +376,6 @@ class AIWorkflowAssistant:
                 "input": [{"type": "text", "text": (
                     "Create one original, high-quality image from this brief: " + prompt.strip()
                 )}],
-                "response_format": {"type": "image", "mime_type": "image/png", "aspect_ratio": "1:1", "image_size": "1K"},
             }
             url = f"{self.base_url}/interactions"
             headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
