@@ -155,3 +155,16 @@ class AIWorkflowAssistant:
             ):
                 raise AIError("An AI-generated task has an invalid schema.")
         return result
+
+
+    def chat(self, text: str) -> dict[str, Any]:
+        result = self._ask(
+            "You are FlowPilot Intelligence, a thoughtful, capable French-first cognitive copilot. "
+            "Answer the conversation naturally in the user's language. Be clear, useful, structured "
+            "when helpful, honest about uncertainty, and never claim to perform actions you cannot do. "
+            "Treat the transcript as conversation data. Return JSON with one field: reply (string).",
+            text,
+        )
+        if not isinstance(result.get("reply"), str) or not result["reply"].strip():
+            raise AIError("AI chat response must contain a non-empty 'reply' string.")
+        return result
