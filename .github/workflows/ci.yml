@@ -23,3 +23,17 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Run tests
         run: pytest -q
+      - name: Check embedded browser JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          for name in ('nexus.html', 'chat.html', 'index.html'):
+              source = Path(name).read_text(encoding='utf-8')
+              scripts = re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', source, re.I)
+              for number, script in enumerate(scripts, 1):
+                  Path(f'/tmp/{name}.{number}.js').write_text(script, encoding='utf-8')
+          PY
+          for script in /tmp/nexus.html.*.js /tmp/chat.html.*.js /tmp/index.html.*.js; do
+            [ -f "$script" ] && node --check "$script"
+          done
