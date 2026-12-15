@@ -393,7 +393,7 @@ class AIWorkflowAssistant:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=max(self.timeout, 90)) as response:
+            with urllib.request.urlopen(request, timeout=min(max(self.timeout, 25), 50)) as response:
                 data = json.loads(response.read().decode("utf-8"))
             encoded = data["data"][0]["b64_json"]
         except urllib.error.HTTPError as exc:
@@ -427,9 +427,9 @@ class AIWorkflowAssistant:
                 url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST"
             )
             last_error: Exception | None = None
-            for attempt in range(3):
+            for attempt in range(2):
                 try:
-                    with urllib.request.urlopen(request, timeout=max(self.timeout, 90)) as response:
+                    with urllib.request.urlopen(request, timeout=min(max(self.timeout, 25), 50)) as response:
                         data = json.loads(response.read().decode("utf-8"))
                     output_image = data.get("output_image") or {}
                     if output_image.get("data"):
@@ -469,7 +469,7 @@ class AIWorkflowAssistant:
                             + " | ".join(fallback_errors)[:900] + (f" | Gemini: {detail}" if detail else ""),
                             status_code=exc.code,
                         ) from exc
-                    if exc.code not in (500, 502, 503, 504) or attempt == 2:
+                    if exc.code not in (500, 502, 503, 504) or attempt == 1:
                         raise AIError(
                             f"Gemini image provider returned HTTP {exc.code}: {detail}",
                             status_code=exc.code,
@@ -482,7 +482,7 @@ class AIWorkflowAssistant:
                     time.sleep(delay)
                 except (urllib.error.URLError, TimeoutError) as exc:
                     last_error = exc
-                    if attempt == 2:
+                    if attempt == 1:
                         raise AIError(f"Gemini image generation failed: {type(exc).__name__}.") from exc
                     time.sleep(attempt + 1)
                 except (json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
