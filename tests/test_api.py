@@ -174,5 +174,5 @@ def test_attachment_text_extraction_rejects_unsupported_types():
 
 def test_attachment_text_extraction_rejects_invalid_utf8():
     with pytest.raises(HTTPException) as exc:
-        index.extract_attachment_text("notes.txt", b"\\xff\\xfe")
+        index.extract_attachment_text("notes.txt", bytes([255, 254]))
     assert exc.value.status_code == 422
