@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/index.py": {
-      "includeFiles": "index.html,about.html,chat.html,nexus.html,src/flowpilot/**"
+      "includeFiles": "index.html,about.html,chat.html,nexus.html,src/flowpilot/**",
+      "maxDuration": 240
     }
   }
 }
