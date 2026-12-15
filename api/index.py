@@ -65,9 +65,9 @@ class ImageGenerationRequest(BaseModel):
     prompt: str = Field(..., min_length=3, max_length=4000)
 
 
-def get_ai_assistant() -> AIWorkflowAssistant:
+def get_ai_assistant(timeout: float = 30) -> AIWorkflowAssistant:
     try:
-        return AIWorkflowAssistant(timeout=55)
+        return AIWorkflowAssistant(timeout=timeout)
     except ValueError as exc:
         raise HTTPException(status_code=503, detail="AI service configuration is invalid.") from exc
 
@@ -337,7 +337,7 @@ def scan_to_pdf(payload: dict):
 def ai_course_export(payload: CourseExportRequest):
     """Generate a structured course and export it as a PDF or DOCX."""
     try:
-        course = get_ai_assistant().generate_course(
+        course = get_ai_assistant(timeout=240).generate_course(
             payload.topic, level=payload.level, audience=payload.audience,
             duration=payload.duration, language=payload.language,
             target_pages=payload.target_pages,
@@ -478,12 +478,12 @@ def ai_generate_image(payload: ImageGenerationRequest):
         if exc.status_code == 429 and ("free_tier" in message or "limit: 0" in message or "quota" in message):
             raise HTTPException(
                 status_code=503,
-                detail="Gemini bloque la génération d’images sur le quota actuel. Les modèles Gemini Image nécessitent un projet Google AI Studio avec facturation/accès payant activé. Vérifie que la clé FLOWPILOT_GEMINI_API_KEY appartient bien à ce projet. Le chat Gemini texte reste indépendant.",
+                detail="Le quota Gemini Image a été refusé. FlowPilot a tenté le fournisseur d’images indépendant puis l’illustration vectorielle de secours, sans succès. Le chat texte reste indépendant. Vérifie les quotas Google AI Studio et la disponibilité du modèle d’image indépendant.",
             ) from exc
         if exc.status_code in (401, 403):
-            raise HTTPException(status_code=503, detail="Gemini a refusé la clé utilisée pour les images. Vérifie que FLOWPILOT_GEMINI_API_KEY appartient au projet autorisé.") from exc
+            raise HTTPException(status_code=503, detail="Les fournisseurs d’images ont refusé l’accès. Vérifie les permissions des clés configurées sans les remplacer.") from exc
         if exc.status_code == 404:
-            raise HTTPException(status_code=503, detail="Le modèle Gemini Image configuré est introuvable. Vérifie FLOWPILOT_IMAGE_MODEL.") from exc
+            raise HTTPException(status_code=503, detail="Un modèle d’image configuré est introuvable. Vérifie FLOWPILOT_IMAGE_MODEL et FLOWPILOT_IMAGE_OPENAI_MODEL.") from exc
         if exc.status_code == 429:
             raise HTTPException(status_code=503, detail="Quota ou limite de débit Gemini Image atteint. Réessaie plus tard ou vérifie les limites du projet.") from exc
         raise HTTPException(status_code=503, detail="Génération d’image indisponible : " + str(exc)[:500]) from exc
