@@ -237,9 +237,12 @@ COURSE_FIXTURE = {
 def test_course_export_pdf_returns_real_pdf(monkeypatch):
     class FakeAssistant:
         def generate_course(self, *args, **kwargs):
+            assert kwargs["target_pages"] == 8
             return COURSE_FIXTURE
-    monkeypatch.setattr(index, "get_ai_assistant", FakeAssistant)
+    monkeypatch.setattr(index, "get_ai_assistant", lambda **kwargs: FakeAssistant())
     response = index.ai_course_export(index.CourseExportRequest(topic="JavaScript", format="pdf"))
+    assert response.headers["X-FlowPilot-Target-Pages"] == "8"
+    assert int(response.headers["X-FlowPilot-Page-Count"]) >= 1
     assert response.media_type == "application/pdf"
     assert response.body.startswith(b"%PDF-")
 
@@ -247,9 +250,11 @@ def test_course_export_pdf_returns_real_pdf(monkeypatch):
 def test_course_export_docx_returns_real_docx(monkeypatch):
     class FakeAssistant:
         def generate_course(self, *args, **kwargs):
+            assert kwargs["target_pages"] == 8
             return COURSE_FIXTURE
-    monkeypatch.setattr(index, "get_ai_assistant", FakeAssistant)
+    monkeypatch.setattr(index, "get_ai_assistant", lambda **kwargs: FakeAssistant())
     response = index.ai_course_export(index.CourseExportRequest(topic="JavaScript", format="docx"))
+    assert response.headers["X-FlowPilot-Target-Pages"] == "8"
     assert response.media_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert response.body.startswith(b"PK")
 
@@ -339,3 +344,50 @@ def test_chat_html_contains_restored_voice_dialog_and_spoken_reply_hook():
     assert 'id="voiceStop"' in html
     assert "async function sendMessage(text,options={})" in html
     assert "if(options.speak)speakText(answer)" in html
+
+
+def test_course_export_rejects_unreasonable_page_count():
+    with pytest.raises(Exception):
+        index.CourseExportRequest(topic="JavaScript", target_pages=2)
+    with pytest.raises(Exception):
+        index.CourseExportRequest(topic="JavaScript", target_pages=31)
+
+
+def test_course_generation_requests_output_budget_and_single_attempt(monkeypatch):
+    from flowpilot.ai import AIWorkflowAssistant
+    assistant = AIWorkflowAssistant(api_key="test-key", provider="gemini", model="gemini-test")
+    calls = []
+
+    class FakeResponse:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self):
+            import json
+            return json.dumps({"candidates": [{"content": {"parts": [{"text": json.dumps(COURSE_FIXTURE)}]}}]}).encode()
+
+    def fake_urlopen(request, timeout):
+        import json
+        calls.append((json.loads(request.data.decode()), timeout))
+        return FakeResponse()
+
+    monkeypatch.setattr("flowpilot.ai.urllib.request.urlopen", fake_urlopen)
+    assistant.generate_course("JavaScript", target_pages=20)
+    assert calls[0][0]["generationConfig"]["maxOutputTokens"] == 18000
+    assert calls[0][1] == assistant.timeout
+
+
+def test_gemini_image_quota_tries_independent_provider_before_svg(monkeypatch):
+    import urllib.error
+    from flowpilot.ai import AIWorkflowAssistant
+
+    assistant = AIWorkflowAssistant(api_key="gemini-test", provider="gemini")
+    def quota_urlopen(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, 429, "quota exhausted", {}, None)
+    monkeypatch.setenv("FLOWPILOT_GEMINI_API_KEY", "gemini-test")
+    monkeypatch.setattr("flowpilot.ai.urllib.request.urlopen", quota_urlopen)
+    assistant._generate_openai_compatible_image = lambda prompt: {
+        "mime_type": "image/png", "image_base64": "cG5n", "model": "fallback-test"
+    }
+    result = assistant.generate_image("A blue robot")
+    assert result["model"] == "fallback-test"
+    assert result["image_base64"] == "cG5n"
