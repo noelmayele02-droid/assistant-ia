@@ -268,27 +268,34 @@ def test_image_generation_route_delegates_to_image_provider(monkeypatch):
 def test_image_generation_is_independent_from_gemini_provider(monkeypatch):
     import base64
     import json
-    from types import SimpleNamespace
     from flowpilot.ai import AIWorkflowAssistant
+
     calls = []
+
     class FakeResponse:
         def __enter__(self): return self
         def __exit__(self, *args): return False
         def read(self):
-            return json.dumps({"data": [{"b64_json": base64.b64encode(b"png-bytes").decode()}]}).encode()
+            return json.dumps({"steps": [{"type": "model_output", "content": [
+                {"type": "image", "mime_type": "image/png", "data": base64.b64encode(b"png-bytes").decode()}
+            ]}]}).encode()
+
     def fake_urlopen(request, timeout):
         calls.append(request)
         return FakeResponse()
+
     monkeypatch.setenv("FLOWPILOT_AI_PROVIDER", "gemini")
     monkeypatch.setenv("FLOWPILOT_GEMINI_API_KEY", "gemini-test-key")
-    monkeypatch.setenv("FLOWPILOT_AI_API_KEY", "openai-image-test-key")
+    monkeypatch.delenv("FLOWPILOT_AI_API_KEY", raising=False)
+    monkeypatch.setenv("FLOWPILOT_IMAGE_MODEL", "gemini-test-image")
     monkeypatch.setattr("flowpilot.ai.urllib.request.urlopen", fake_urlopen)
     assistant = AIWorkflowAssistant()
     result = assistant.generate_image("A small blue robot")
+
     assert assistant.provider == "gemini"
     assert result["image_base64"] == base64.b64encode(b"png-bytes").decode()
-    assert calls[0].full_url == "https://api.openai.com/v1/images/generations"
-    assert calls[0].headers["Authorization"] == "Bearer openai-image-test-key"
+    assert calls[0].full_url == "https://generativelanguage.googleapis.com/v1beta/interactions"
+    assert calls[0].headers["X-goog-api-key"] == "gemini-test-key"
 
 
 def test_gemini_image_generation_uses_gemini_key_and_native_image_model(monkeypatch):
@@ -302,9 +309,9 @@ def test_gemini_image_generation_uses_gemini_key_and_native_image_model(monkeypa
         def __enter__(self): return self
         def __exit__(self, *args): return False
         def read(self):
-            payload = {"candidates": [{"content": {"parts": [
-                {"inlineData": {"mimeType": "image/png", "data": base64.b64encode(b"png-bytes").decode()}}
-            ]}}]}
+            payload = {"steps": [{"type": "model_output", "content": [
+                {"type": "image", "mime_type": "image/png", "data": base64.b64encode(b"png-bytes").decode()}
+            ]}]}
             return json.dumps(payload).encode()
 
     def fake_urlopen(request, timeout):
@@ -321,7 +328,7 @@ def test_gemini_image_generation_uses_gemini_key_and_native_image_model(monkeypa
 
     assert result["image_base64"] == base64.b64encode(b"png-bytes").decode()
     assert result["mime_type"] == "image/png"
-    assert calls[0].full_url.endswith("/models/gemini-test-image:generateContent")
+    assert calls[0].full_url.endswith("/interactions")
     assert calls[0].headers["X-goog-api-key"] == "gemini-test-key"
 
 
