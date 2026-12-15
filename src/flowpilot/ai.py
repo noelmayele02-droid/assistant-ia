@@ -291,13 +291,70 @@ class AIWorkflowAssistant:
         return result
 
     def generate_image(self, prompt: str) -> dict[str, str]:
-        """Generate one image through the explicitly configured OpenAI image endpoint."""
-        # Optional image provider; do not alter the primary Gemini provider.
-        key = os.getenv("FLOWPILOT_IMAGE_API_KEY") or os.getenv("FLOWPILOT_AI_API_KEY")
-        if not key:
-            raise AIError("FLOWPILOT_IMAGE_API_KEY or FLOWPILOT_AI_API_KEY is required.")
+        """Generate an image with Gemini when Gemini is the configured primary provider."""
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4000:
             raise ValueError("La description de l’image doit contenir entre 1 et 4 000 caractères.")
+
+        if self.provider == "gemini":
+            key = os.getenv("FLOWPILOT_GEMINI_API_KEY")
+            if not key:
+                raise AIError("FLOWPILOT_GEMINI_API_KEY is required for Gemini image generation.")
+            model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gemini-3.1-flash-image")
+            payload = {
+                "contents": [{"role": "user", "parts": [{"text": (
+                    "Create one original, high-quality image from this brief. "
+                    "Return the image, not a description: " + prompt.strip()
+                )}]}],
+                "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]},
+            }
+            url = f"{self.base_url}/models/{urllib.parse.quote(model, safe='')}:generateContent"
+            headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
+            request = urllib.request.Request(
+                url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST"
+            )
+            last_error: Exception | None = None
+            for attempt in range(3):
+                try:
+                    with urllib.request.urlopen(request, timeout=max(self.timeout, 90)) as response:
+                        data = json.loads(response.read().decode("utf-8"))
+                    parts = data["candidates"][0]["content"]["parts"]
+                    for part in parts:
+                        inline = part.get("inlineData") or part.get("inline_data")
+                        if inline and inline.get("data"):
+                            mime_type = inline.get("mimeType") or inline.get("mime_type") or "image/png"
+                            return {"mime_type": mime_type, "image_base64": inline["data"], "model": model}
+                    raise AIError("Gemini n’a renvoyé aucune donnée image. Vérifie que le modèle autorise la sortie IMAGE.")
+                except urllib.error.HTTPError as exc:
+                    last_error = exc
+                    if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                        detail = ""
+                        try:
+                            detail = exc.read().decode("utf-8", errors="replace")[:600]
+                        except Exception:
+                            pass
+                        raise AIError(
+                            f"Gemini image provider returned HTTP {exc.code}: {detail}",
+                            status_code=exc.code,
+                        ) from exc
+                    retry_after = exc.headers.get("Retry-After")
+                    try:
+                        delay = min(max(float(retry_after), 1.0), 5.0) if retry_after else (attempt + 1)
+                    except (TypeError, ValueError):
+                        delay = attempt + 1
+                    time.sleep(delay)
+                except (urllib.error.URLError, TimeoutError) as exc:
+                    last_error = exc
+                    if attempt == 2:
+                        raise AIError(f"Gemini image generation failed: {type(exc).__name__}.") from exc
+                    time.sleep(attempt + 1)
+                except (json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
+                    raise AIError(f"Gemini image response was invalid: {type(exc).__name__}.") from exc
+            raise AIError("Gemini image provider did not return a response.") from last_error
+
+        # OpenAI image generation remains available only when OpenAI is explicitly selected.
+        key = os.getenv("FLOWPILOT_AI_API_KEY")
+        if not key:
+            raise AIError("FLOWPILOT_AI_API_KEY is required for OpenAI image generation.")
         model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gpt-image-1")
         payload = {"model": model, "prompt": prompt.strip(), "size": "1024x1024"}
         image_base_url = os.getenv("FLOWPILOT_IMAGE_BASE_URL", "https://api.openai.com/v1").rstrip("/")
@@ -308,7 +365,7 @@ class AIWorkflowAssistant:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=max(self.timeout, 60)) as response:
+            with urllib.request.urlopen(request, timeout=max(self.timeout, 90)) as response:
                 data = json.loads(response.read().decode("utf-8"))
             encoded = data["data"][0]["b64_json"]
         except urllib.error.HTTPError as exc:
