@@ -71,9 +71,9 @@
 <script>
 const $=id=>document.getElementById(id),KEY='flowpilot.intelligence.history.v1';let chats=[],active=null,busy=false,pendingFiles=[];const MAX_FILES=3,MAX_FILE_SIZE=5*1024*1024,ALLOWED_EXT=['.pdf','.docx','.txt','.md','.csv','.json'];
 try{chats=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,60)))}catch{$('notice').textContent='Stockage local indisponible : cette conversation ne sera pas conservée après fermeture.'}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,200)))}catch{$('notice').textContent='Stockage local indisponible : cette conversation ne sera pas conservée après fermeture.'}}
 function titleFor(text){return text.trim().replace(/\s+/g,' ').slice(0,48)||'Nouvelle conversation'}
-function renderHistory(){const el=$('history');el.replaceChildren();if(!chats.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Vos conversations apparaîtront ici.';el.append(empty);return}chats.forEach(chat=>{const b=document.createElement('button');b.textContent=chat.title;b.className=chat.id===active?'active':'';b.title=chat.title;b.addEventListener('click',()=>openChat(chat.id));el.append(b)})}
+function renderHistory(){const el=$('history');el.replaceChildren();if(!chats.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Vos conversations apparaîtront ici.';el.append(empty);return}chats.slice(0,8).forEach(chat=>{const b=document.createElement('button');b.textContent=chat.title;b.className=chat.id===active?'active':'';b.title=chat.title;b.addEventListener('click',()=>openChat(chat.id));el.append(b)})}
 function renderMessages(){const chat=chats.find(c=>c.id===active);$('welcome').classList.toggle('hidden',!!chat?.messages?.length);const wrap=$('messages');wrap.replaceChildren();if(!chat)return;chat.messages.forEach(m=>{const row=document.createElement('article');row.className='message '+(m.role==='user'?'user':'assistant');const av=document.createElement('div');av.className='avatar';av.textContent=m.role==='user'?'◉':'✳';const content=document.createElement('div');content.className='bubble';const who=document.createElement('div');who.className='who';who.textContent=m.role==='user'?'VOUS':'FLOWPILOT INTELLIGENCE';const body=document.createElement('div');body.className='body';body.textContent=m.content;content.append(who,body);if(m.role==="assistant"){const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;margin-top:8px";const speak=document.createElement("button");speak.type="button";speak.className="attach";speak.textContent="🔊 Écouter";speak.addEventListener("click",()=>speakText(m.content));actions.append(speak);content.append(actions)}row.append(av,content);wrap.append(row)});$('conversation').scrollTop=$('conversation').scrollHeight}
 function openChat(id){active=id;renderHistory();renderMessages()}
 function newChat(){active=null;pendingFiles=[];renderFiles();renderHistory();renderMessages();$('prompt').focus()}
@@ -163,4 +163,51 @@ const originalSendMessage=sendMessage;
 sendMessage=async function(text,options={}){if(options.speak)setVoiceStatus('Je réfléchis à votre demande…');if(voiceState.recognition){try{voiceState.recognition.stop()}catch{}}await originalSendMessage(text);if(options.speak){const chat=chats.find(c=>c.id===active);const last=chat?.messages?.filter(m=>m.role==='assistant').slice(-1)[0];if(last)speakText(last.content)}};
 window.addEventListener('beforeunload',()=>{stopVoice()});
 renderHistory();if(chats.length)openChat(chats[0].id);
+function memoryDate(value){try{return new Date(value||Date.now()).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}catch{return ''}}
+function memorySnippet(chat){return (chat.messages||[]).find(m=>m.role==='user')?.content?.replace(/\s+/g,' ').slice(0,150)||'Conversation sans message'}
+function openMemoryChat(id){closeMemories();openChat(id);$('conversation').scrollTop=0}
+function renderMemoryGraph(query=''){
+ const graph=$('memoryGraph');graph.replaceChildren();
+ const filtered=chats.filter(c=>(c.title+' '+memorySnippet(c)).toLowerCase().includes(query.toLowerCase()));
+ $('memorySubtitle').textContent=filtered.length+' / '+chats.length+' conversations';
+ $('memoryCountLabel').textContent=chats.length+' conversations enregistrées sur cet appareil';
+ $('historyCount').textContent=chats.length;
+ if(!filtered.length){const empty=document.createElement('div');empty.className='empty';empty.textContent=query?'Aucune conversation ne correspond à cette recherche.':'Aucune conversation enregistrée pour le moment.';graph.append(empty);return}
+ const width=graph.clientWidth||800,height=Math.max(560,graph.clientHeight||620),cx=width/2,cy=height/2;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+width+' '+height);svg.setAttribute('preserveAspectRatio','none');
+ const radius=Math.max(100,Math.min(width,height)*.39);
+ filtered.forEach((chat,i)=>{
+  const angle=(Math.PI*2*i/filtered.length)-Math.PI/2;
+  const x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1',cx);line.setAttribute('y1',cy);line.setAttribute('x2',x);line.setAttribute('y2',y);
+  line.setAttribute('stroke',chat.id===active?'#b18aff':'#45d99b');line.setAttribute('stroke-opacity',chat.id===active?'.85':'.24');line.setAttribute('stroke-width',chat.id===active?'1.8':'1');svg.append(line);
+ });
+ graph.append(svg);
+ const hub=document.createElement('div');hub.className='memory-hub';hub.textContent='✳';hub.title='FlowPilot';graph.append(hub);
+ filtered.forEach((chat,i)=>{
+  const angle=(Math.PI*2*i/filtered.length)-Math.PI/2;
+  const x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;
+  const b=document.createElement('button');b.type='button';b.className='memory-node'+(chat.id===active?' active':'');
+  b.style.left=(x/width*100)+'%';b.style.top=(y/height*100)+'%';b.textContent=String(i+1);b.title=chat.title+' · '+memoryDate(chat.updated);b.setAttribute('aria-label','Ouvrir la conversation '+chat.title);b.addEventListener('click',()=>openMemoryChat(chat.id));graph.append(b);
+ });
+}
+function renderMemoryCards(query=''){
+ const wrap=$('memoryCards');wrap.replaceChildren();
+ const filtered=chats.filter(c=>(c.title+' '+memorySnippet(c)).toLowerCase().includes(query.toLowerCase()));
+ filtered.forEach((chat,i)=>{const b=document.createElement('button');b.type='button';b.className='memory-card';const title=document.createElement('strong');title.textContent=(i+1)+'. '+chat.title;const date=document.createElement('small');date.textContent=memoryDate(chat.updated)+' · '+(chat.messages?.length||0)+' messages';const p=document.createElement('p');p.textContent=memorySnippet(chat);b.append(title,date,p);b.addEventListener('click',()=>openMemoryChat(chat.id));wrap.append(b)});
+ if(!filtered.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Aucun résultat.';wrap.append(empty)}
+}
+let memoryView='graph';
+function renderMemories(){const q=$('memorySearch').value.trim();renderMemoryGraph(q);renderMemoryCards(q);$('memoryGraphWrap').classList.toggle('hidden',memoryView!=='graph');$('memoryCards').classList.toggle('hidden',memoryView!=='cards');document.querySelectorAll('[data-memory-view]').forEach(b=>b.classList.toggle('active',b.dataset.memoryView===memoryView))}
+function openMemories(){renderMemories();$('memoryOverlay').classList.add('open');$('memoryOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
+function closeMemories(){$('memoryOverlay').classList.remove('open');$('memoryOverlay').setAttribute('aria-hidden','true');$('memorySearch').value='';document.body.style.overflow=''}
+$('showMemories').addEventListener('click',openMemories);$('memoryClose').addEventListener('click',closeMemories);$('memoryX').addEventListener('click',closeMemories);
+$('memoryOverlay').addEventListener('click',e=>{if(e.target===$('memoryOverlay'))closeMemories()});
+document.querySelectorAll('[data-memory-view]').forEach(b=>b.addEventListener('click',()=>{memoryView=b.dataset.memoryView;renderMemories()}));
+$('memorySearch').addEventListener('input',renderMemories);
+$('memoryExport').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),conversations:chats},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='flowpilot-historique.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+window.addEventListener('resize',()=>{if($('memoryOverlay').classList.contains('open')&&memoryView==='graph')renderMemoryGraph($('memorySearch').value.trim())});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('memoryOverlay').classList.contains('open'))closeMemories()});
+
 </script></body></html>
