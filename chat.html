@@ -61,7 +61,7 @@
 <strong>☁️ Compte & mémoire cloud</strong>
 <small id="cloudUserLabel">Connectez-vous pour synchroniser vos conversations entre appareils.</small>
 <div class="cloud-form" id="cloudAuthForm"><input id="cloudEmail" type="email" autocomplete="email" placeholder="Adresse e-mail"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Mot de passe (8 caractères minimum)"></div>
-<div class="cloud-actions" id="cloudAuthActions"><button class="primary" id="cloudSignIn" type="button">Se connecter</button><button id="cloudSignUp" type="button">Créer un compte</button></div>
+<div class="cloud-actions" id="cloudAuthActions"><button class="primary" id="cloudSignIn" type="button">Se connecter</button><button id="cloudSignUp" type="button">Créer un compte</button><button id="cloudResetPassword" type="button">Mot de passe oublié ?</button></div>
 <div class="cloud-actions hidden" id="cloudSignedActions"><button id="cloudSyncNow" type="button">↻ Synchroniser</button><button id="cloudSignOut" type="button">Déconnexion</button><button id="cloudImportLocal" type="button">Importer ancien historique</button><button id="cloudMemoryExpand" type="button">Souvenirs</button></div>
 <div class="cloud-note" id="cloudStatus" role="status">Mode local en attente de connexion.</div>
 <div class="cloud-memory" id="cloudMemoryPanel">
@@ -281,7 +281,8 @@ function toCloudRow(chat){
  updated_at:new Date(chat.updated||Date.now()).toISOString()};
 }
 async function syncCloudConversations(showStatus=true){
- if(!cloudClient||!cloudUser||cloudSyncing)return;
+ if(!cloudClient||!cloudUser)return;
+ if(cloudSyncing){cloudSyncPending=true;return;}
  cloudSyncing=true;
  try{
   if(showStatus)cloudStatus('Synchronisation des conversations…');
