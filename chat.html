@@ -259,6 +259,7 @@ function setCloudUser(user){
  const nextId=nextUser?.id||null;
  const previousId=cloudUser?.id||null;
  if(nextId!==previousId){
+  if(typeof cloudFactsLoadToken!=='undefined')cloudFactsLoadToken++;
   if(nextId){chats=loadUserLocalHistory(nextId);active=null;renderHistory();renderMessages()}
   else{try{const legacy=JSON.parse(localStorage.getItem(KEY)||'[]');chats=Array.isArray(legacy)?legacy:[]}catch{chats=[]}active=chats[0]?.id||null;renderHistory();renderMessages()}
  }
@@ -268,7 +269,7 @@ function setCloudUser(user){
  $('cloudAuthActions').classList.toggle('hidden',!!cloudUser);
  $('cloudSignedActions').classList.toggle('hidden',!cloudUser);
  $('cloudUserLabel').textContent=cloudUser?'Connecté : '+(cloudUser.email||'compte FlowPilot')+' · synchronisation privée':'Connectez-vous pour synchroniser vos conversations entre appareils.';
- if(!cloudUser)cloudStatus(cloudReady?'Mode local : connectez-vous pour activer la sauvegarde cloud.':'Connexion cloud indisponible : vos conversations locales restent accessibles.');
+ if(!cloudUser){$('cloudFactsList').replaceChildren();cloudStatus(cloudReady?'Mode local : connectez-vous pour activer la sauvegarde cloud.':'Connexion cloud indisponible : vos conversations locales restent accessibles.');}
 }
 function scheduleCloudSync(){
  if(!cloudClient||!cloudUser)return;
