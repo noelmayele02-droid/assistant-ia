@@ -154,6 +154,15 @@ def chat_page():
     return HTMLResponse(CHAT.read_text(encoding="utf-8"))
 
 
+@app.get("/api/config")
+def public_config():
+    """Expose only the public Supabase URL and publishable key to the browser."""
+    return {
+        "supabase_url": os.getenv("SUPABASE_URL", "").rstrip("/"),
+        "supabase_publishable_key": os.getenv("SUPABASE_PUBLISHABLE_KEY", ""),
+    }
+
+
 @app.get("/api/health")
 def health():
     return {
@@ -478,14 +487,14 @@ def ai_generate_image(payload: ImageGenerationRequest):
         if exc.status_code == 429 and ("free_tier" in message or "limit: 0" in message or "quota" in message):
             raise HTTPException(
                 status_code=503,
-                detail="Le quota Gemini Image a été refusé. FlowPilot a tenté le fournisseur d’images indépendant puis l’illustration vectorielle de secours, sans succès. Le chat texte reste indépendant. Vérifie les quotas Google AI Studio et la disponibilité du modèle d’image indépendant.",
+                detail="Les fournisseurs d’images ont atteint leur quota ou leur limite de débit (HTTP 429). Aucune image n’a été créée et aucun dessin de remplacement ne sera présenté comme une vraie image. Le chat texte reste indépendant. Réessaie après renouvellement du quota ou configure un fournisseur d’images avec un quota disponible.",
             ) from exc
         if exc.status_code in (401, 403):
             raise HTTPException(status_code=503, detail="Les fournisseurs d’images ont refusé l’accès. Vérifie les permissions des clés configurées sans les remplacer.") from exc
         if exc.status_code == 404:
             raise HTTPException(status_code=503, detail="Un modèle d’image configuré est introuvable. Vérifie FLOWPILOT_IMAGE_MODEL et FLOWPILOT_IMAGE_OPENAI_MODEL.") from exc
         if exc.status_code == 429:
-            raise HTTPException(status_code=503, detail="Quota ou limite de débit Gemini Image atteint. Réessaie plus tard ou vérifie les limites du projet.") from exc
+            raise HTTPException(status_code=503, detail="Le fournisseur d’images a atteint sa limite de débit (HTTP 429). Aucune image n’a été créée. Réessaie plus tard ou vérifie les limites du fournisseur.") from exc
         raise HTTPException(status_code=503, detail="Génération d’image indisponible : " + str(exc)[:500]) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
