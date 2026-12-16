@@ -280,11 +280,10 @@ class AIWorkflowAssistant:
         }, ensure_ascii=False)
         result = self._ask(
             "Create a genuinely developed, pedagogically sound course in the requested language. "
-            f"Target approximately {target_pages} A4 pages when typeset; do not return a short outline. "
-            "Write substantial lesson explanations with definitions, step-by-step teaching, concrete examples, "
-            "common mistakes, practical applications, recap points, exercises and answer guidance. "
-            "Use enough distinct modules and lessons to cover the topic progressively. "
-            "Each lesson content should be several well-developed paragraphs, not one sentence. "
+            f"Target approximately {target_pages} A4 pages when typeset; the requested page count is a real length requirement, not a short outline. "
+            "For 15-30 pages, create 7-8 modules with 4-5 lessons each; for 8-14 pages, create 5-7 modules with 3-4 lessons each. "
+            "Each lesson must contain at least 3-5 substantial paragraphs and approximately 220-300 words, with definitions, step-by-step teaching, worked examples, common mistakes, practical applications and a recap. "
+            "Include meaningful exercises with guided solutions, case studies, progressive practice and a substantial final project. Do not pad with repetition. "
             "Return JSON with title, subtitle, description, learning_objectives (array of strings), "
             "prerequisites (array of strings), modules (array of objects). Each module must contain "
             "title, objectives (array), lessons (array of objects with title, content, examples (array), "
