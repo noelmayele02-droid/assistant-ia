@@ -345,7 +345,7 @@ async function cloudResetPassword(){
  try{const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/chat.html'});if(error)throw error;cloudStatus('Si ce compte existe, un e-mail de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables.')}
  catch(error){cloudStatus('Réinitialisation impossible : '+error.message,true)}
 }
-function cloudAuth(action){
+async function cloudAuth(action){
  if(!cloudClient){cloudStatus('Le service de compte n’est pas encore initialisé.',true);return}
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
  if(!email||!password){cloudStatus('Saisissez votre adresse e-mail et votre mot de passe.',true);return}
