@@ -146,7 +146,7 @@ chat.messages.push({role:'assistant',content:answer});chat.updated=Date.now();ch
 $('attachments').addEventListener('change',e=>{for(const file of Array.from(e.target.files||[])){const ext='.'+file.name.split('.').pop().toLowerCase();if(!ALLOWED_EXT.includes(ext)){$('notice').textContent='Format refusé : '+file.name;continue}if(file.size>MAX_FILE_SIZE){$('notice').textContent=file.name+' dépasse 5 Mo.';continue}if(pendingFiles.length>=MAX_FILES){$('notice').textContent='Trois fichiers maximum par message.';break}pendingFiles.push(file)}renderFiles();e.target.value=''});$('chatForm').addEventListener('submit',e=>{e.preventDefault();sendMessage($('prompt').value)});$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatForm').requestSubmit()}});$('newChat').addEventListener('click',newChat);document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{$('prompt').value=b.dataset.prompt;$('prompt').focus()}));
 
 let scanFiles=[],scanMemoryEnabled=localStorage.getItem('flowpilot.memory.enabled')==='true';
-function updateMemoryButton(){$('memoryToggle').textContent=scanMemoryEnabled?'🧠 Mémoire locale : activée':'🧠 Mémoire locale : désactivée'}
+function updateMemoryButton(){$('memoryToggle').textContent=cloudUser?'☁️ Mémoire cloud : synchronisée':(scanMemoryEnabled?'🧠 Mémoire locale : activée':'🧠 Mémoire locale : désactivée')}
 function queueScanFiles(files){scanFiles=[];for(const f of Array.from(files||[]).slice(0,5)){if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024){$('notice').textContent='Image refusée : JPG, PNG ou WEBP, 5 Mo maximum.';continue}scanFiles.push(f)}if(scanFiles.length)$('notice').textContent=scanFiles.length+' image(s) prête(s) à scanner. Appuie sur Scanner pour lancer l’analyse.';if(scanFiles.length){const b=document.createElement('button');b.type='button';b.className='attach';b.textContent='✨ Analyser '+scanFiles.length+' image(s)';b.id='runScan';$('fileList').append(b);b.addEventListener('click',runScan)}}
 async function runScan(){if(!scanFiles.length||busy)return;busy=true;$('notice').textContent='FlowPilot analyse les images…';const data=new FormData();scanFiles.forEach(f=>data.append('files',f,f.name));data.append('instruction','Lis le document ou décris l’objet. Transcris le texte lisible, explique son contenu simplement, relève les points importants et signale les passages incertains.');try{const res=await fetch('/api/ai/scan',{method:'POST',body:data});const result=await res.json();if(!res.ok)throw Error(result.detail||'Analyse impossible');$('scanTitle').textContent=result.title||'Résultat du scan';$('scanExplanation').textContent=(result.description||'')+'\\n\\n'+(result.explanation||'')+'\\n\\n'+(result.key_points||[]).map(x=>'• '+x).join('\\n')+((result.warnings||[]).length?'\\n\\nÀ vérifier : '+result.warnings.join(' ; '):'');$('scanText').value=result.extracted_text||'';$('scanResult').classList.add('open');$('notice').textContent='Scan terminé. Vérifie le texte extrait avant de créer ton PDF.';scanFiles=[]}catch(e){$('notice').textContent='Erreur du scanner : '+e.message}finally{busy=false}}
 $('scanCamera').addEventListener('change',e=>queueScanFiles(e.target.files));$('scanImages').addEventListener('change',e=>queueScanFiles(e.target.files));
@@ -263,6 +263,7 @@ function setCloudUser(user){
   else{try{const legacy=JSON.parse(localStorage.getItem(KEY)||'[]');chats=Array.isArray(legacy)?legacy:[]}catch{chats=[]}active=chats[0]?.id||null;renderHistory();renderMessages()}
  }
  cloudUser=nextUser;
+ if(typeof updateMemoryButton==='function')updateMemoryButton();
  $('cloudAuthForm').classList.toggle('hidden',!!cloudUser);
  $('cloudAuthActions').classList.toggle('hidden',!!cloudUser);
  $('cloudSignedActions').classList.toggle('hidden',!cloudUser);
@@ -309,10 +310,13 @@ async function syncCloudConversations(showStatus=true){
 }
 function saveLocalOnly(){try{localStorage.setItem(cloudUser?KEY+'.user.'+cloudUser.id:KEY,JSON.stringify(chats.slice(0,500)))}catch{}}
 function loadUserLocalHistory(userId){try{const value=JSON.parse(localStorage.getItem(KEY+'.user.'+userId)||'[]');return Array.isArray(value)?value:[]}catch{return []}}
+let cloudFactsLoadToken=0;
 async function loadCloudFacts(){
  if(!cloudClient||!cloudUser)return;
+ const token=++cloudFactsLoadToken;
  const list=$('cloudFactsList');list.replaceChildren();
  const {data,error}=await cloudClient.from('flowpilot_memory_facts').select('id,project_key,category,content,created_at').order('updated_at',{ascending:false}).limit(100);
+ if(token!==cloudFactsLoadToken)return;
  if(error){cloudStatus('Lecture des souvenirs impossible : '+error.message,true);return}
  if(!data?.length){const p=document.createElement('small');p.textContent='Aucun souvenir enregistré pour le moment.';list.append(p);return}
  data.forEach(fact=>{
