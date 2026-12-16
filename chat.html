@@ -327,7 +327,13 @@ async function initCloud(){
   if(data.session?.user){await syncCloudConversations(true);await loadCloudFacts()}
  }catch(error){cloudStatus('Cloud indisponible : '+(error.message||'vérifiez la configuration réseau'),true)}
 }
-async function cloudAuth(action){
+async async function cloudResetPassword(){
+ if(!cloudClient)return cloudStatus('Le service de compte n’est pas encore initialisé.',true);
+ const email=$('cloudEmail').value.trim();if(!email)return cloudStatus('Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation.',true);
+ try{const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/chat.html'});if(error)throw error;cloudStatus('Si ce compte existe, un e-mail de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables.')}
+ catch(error){cloudStatus('Réinitialisation impossible : '+error.message,true)}
+}
+function cloudAuth(action){
  if(!cloudClient){cloudStatus('Le service de compte n’est pas encore initialisé.',true);return}
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
  if(!email||!password){cloudStatus('Saisissez votre adresse e-mail et votre mot de passe.',true);return}
@@ -343,6 +349,7 @@ async function cloudAuth(action){
  }catch(error){cloudStatus('Authentification refusée : '+(error.message||'vérifiez vos identifiants'),true)}
 }
 $('cloudSignIn').addEventListener('click',()=>cloudAuth('signin'));
+$('cloudResetPassword').addEventListener('click',cloudResetPassword);
 $('cloudSignUp').addEventListener('click',()=>cloudAuth('signup'));
 $('cloudSignOut').addEventListener('click',async()=>{if(!cloudClient)return;const {error}=await cloudClient.auth.signOut();if(error)cloudStatus('Déconnexion impossible : '+error.message,true);else{setCloudUser(null);cloudStatus('Déconnecté. Les conversations restent sur cet appareil.')}});
 $('cloudSyncNow').addEventListener('click',()=>syncCloudConversations(true));
