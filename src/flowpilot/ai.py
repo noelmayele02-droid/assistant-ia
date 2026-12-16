@@ -406,91 +406,68 @@ class AIWorkflowAssistant:
         return {"mime_type": "image/png", "image_base64": encoded, "model": model}
 
     def generate_image(self, prompt: str) -> dict[str, str]:
-        """Generate a raster image with Gemini, falling back to a safe vector illustration on quota errors."""
+        """Generate a real raster image, preferring the independent high-fidelity image provider."""
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4000:
             raise ValueError("La description de l’image doit contenir entre 1 et 4 000 caractères.")
 
-        if self.provider == "gemini":
-            key = os.getenv("FLOWPILOT_GEMINI_API_KEY")
-            if not key:
-                raise AIError("FLOWPILOT_GEMINI_API_KEY is required for Gemini image generation.")
+        image_prompt = (
+            "Create one finished, high-quality raster image. Follow the user's subject exactly. "
+            "If a real public person or a named fictional character is requested, depict that specific "
+            "person or character rather than a generic substitute; preserve recognizable distinguishing "
+            "visual traits and the requested clothing, era, setting and pose. Do not invent a different "
+            "person. If the user asks for a photograph or photorealism, use convincing photographic "
+            "lighting, natural skin texture, realistic anatomy and a coherent camera composition. "
+            "Do not add captions, watermarks or text unless requested. Exact user brief: " + prompt.strip()
+        )
+        errors: list[str] = []
+        independent_key = os.getenv("FLOWPILOT_IMAGE_API_KEY") or os.getenv("FLOWPILOT_AI_API_KEY")
+        if independent_key:
+            try:
+                return self._generate_openai_compatible_image(image_prompt)
+            except AIError as exc:
+                errors.append("Fournisseur image indépendant : " + str(exc)[:300])
+
+        gemini_key = os.getenv("FLOWPILOT_GEMINI_API_KEY") if self.provider == "gemini" else None
+        if gemini_key:
             model = os.getenv("FLOWPILOT_IMAGE_MODEL", "gemini-3.1-flash-image")
             payload = {
                 "model": model,
-                "input": [{"type": "text", "text": (
-                    "Create one original, high-quality image from this brief: " + prompt.strip()
-                )}],
+                "input": [{"type": "text", "text": image_prompt}],
                 "response_format": {"type": "image", "mime_type": "image/png", "aspect_ratio": "1:1", "image_size": "1K"},
             }
-            url = f"{self.base_url}/interactions"
-            headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
             request = urllib.request.Request(
-                url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST"
+                f"{self.base_url}/interactions", data=json.dumps(payload).encode("utf-8"),
+                headers={"x-goog-api-key": gemini_key, "Content-Type": "application/json"}, method="POST",
             )
-            last_error: Exception | None = None
-            for attempt in range(2):
+            try:
+                with urllib.request.urlopen(request, timeout=min(max(self.timeout, 25), 50)) as response:
+                    data = json.loads(response.read().decode("utf-8"))
+                output_image = data.get("output_image") or {}
+                if output_image.get("data"):
+                    return {"mime_type": output_image.get("mime_type") or "image/png",
+                            "image_base64": output_image["data"], "model": model}
+                for step in data.get("steps", []):
+                    for item in step.get("content", []):
+                        if item.get("type") == "image" and item.get("data"):
+                            return {"mime_type": item.get("mime_type") or "image/png",
+                                    "image_base64": item["data"], "model": model}
+                errors.append("Gemini Image : aucune donnée image dans la réponse.")
+            except urllib.error.HTTPError as exc:
+                detail = ""
                 try:
-                    with urllib.request.urlopen(request, timeout=min(max(self.timeout, 25), 50)) as response:
-                        data = json.loads(response.read().decode("utf-8"))
-                    output_image = data.get("output_image") or {}
-                    if output_image.get("data"):
-                        return {
-                            "mime_type": output_image.get("mime_type") or "image/png",
-                            "image_base64": output_image["data"],
-                            "model": model,
-                        }
-                    for step in data.get("steps", []):
-                        for item in step.get("content", []):
-                            if item.get("type") == "image" and item.get("data"):
-                                return {
-                                    "mime_type": item.get("mime_type") or "image/png",
-                                    "image_base64": item["data"],
-                                    "model": model,
-                                }
-                    raise AIError("Gemini n’a renvoyé aucune donnée image dans sa réponse.")
-                except urllib.error.HTTPError as exc:
-                    last_error = exc
-                    detail = ""
-                    try:
-                        detail = exc.read().decode("utf-8", errors="replace")[:1200]
-                    except Exception:
-                        pass
-                    if exc.code in (401, 403, 404, 429):
-                        fallback_errors: list[str] = []
-                        try:
-                            return self._generate_openai_compatible_image(prompt)
-                        except AIError as fallback_error:
-                            fallback_errors.append(str(fallback_error))
-                        try:
-                            return self._generate_svg_fallback(prompt)
-                        except AIError as fallback_error:
-                            fallback_errors.append(str(fallback_error))
-                        raise AIError(
-                            "Gemini Image quota exhausted; independent image and SVG fallbacks were also unavailable. "
-                            + " | ".join(fallback_errors)[:900] + (f" | Gemini: {detail}" if detail else ""),
-                            status_code=exc.code,
-                        ) from exc
-                    if exc.code not in (500, 502, 503, 504) or attempt == 1:
-                        raise AIError(
-                            f"Gemini image provider returned HTTP {exc.code}: {detail}",
-                            status_code=exc.code,
-                        ) from exc
-                    retry_after = exc.headers.get("Retry-After")
-                    try:
-                        delay = min(max(float(retry_after), 1.0), 5.0) if retry_after else (attempt + 1)
-                    except (TypeError, ValueError):
-                        delay = attempt + 1
-                    time.sleep(delay)
-                except (urllib.error.URLError, TimeoutError) as exc:
-                    last_error = exc
-                    if attempt == 1:
-                        raise AIError(f"Gemini image generation failed: {type(exc).__name__}.") from exc
-                    time.sleep(attempt + 1)
-                except (json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
-                    raise AIError(f"Gemini image response was invalid: {type(exc).__name__}.") from exc
-            raise AIError("Gemini image provider did not return a response.") from last_error
+                    detail = exc.read().decode("utf-8", errors="replace")[:500]
+                except Exception:
+                    pass
+                errors.append(f"Gemini Image HTTP {exc.code}: {detail}")
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
+                errors.append("Gemini Image : " + type(exc).__name__)
 
-        return self._generate_openai_compatible_image(prompt)
+        if not independent_key and not gemini_key:
+            raise AIError(
+                "Aucun fournisseur d’images raster n’est configuré. Configure une clé d’image indépendante "
+                "ou active l’accès Gemini Image. FlowPilot ne remplacera pas une personne demandée par un avatar générique."
+            )
+        raise AIError("La génération d’image réaliste n’a pas abouti. " + " | ".join(errors)[:900], status_code=503)
 
     def chat(self, text: str) -> dict[str, Any]:
         result = self._ask(

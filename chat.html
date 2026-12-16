@@ -24,11 +24,42 @@
 @keyframes waveListen{to{transform:scaleY(1);opacity:1}}@keyframes waveSpeak{to{transform:scaleY(.95);opacity:1}}@keyframes waveThink{to{transform:scaleY(.55);opacity:.9}}@keyframes voicePulse{50%{opacity:.35;transform:scale(.75)}}
 @media(max-width:600px){.voice-stage{padding:0}.voice-panel{width:100%;min-height:100dvh;border-radius:0;border:0;padding:52px 22px 32px}.voice-wave{height:155px;gap:4px}.voice-wave span{width:5px}.voice-heading h2{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.voice-wave span,.voice-dot{animation:none!important;transform:scaleY(.5)!important}}
-.generated-image-preview{display:block;max-width:min(100%,520px);max-height:520px;object-fit:contain;border:1px solid var(--line);border-radius:16px;margin-top:12px;background:#101426}.course-status{color:var(--mint)}</style></head><body>
-<div class="app"><aside class="side"><div class="brand"><div class="logo">✳</div><div>FlowPilot<small>INTELLIGENCE / 01</small></div></div><button class="new" id="newChat">＋ &nbsp; Nouvelle conversation</button><div class="section">HISTORIQUE RÉCENT</div><div class="history" id="history"><div class="empty">Vos conversations apparaîtront ici.</div></div><div class="side-foot">FlowPilot Intelligence<br>Un espace de réflexion, de création et d'exploration.<br><br><a href="/" style="color:#9eacd2">← Retour au studio</a></div></aside>
+.generated-image-preview{display:block;max-width:min(100%,520px);max-height:520px;object-fit:contain;border:1px solid var(--line);border-radius:16px;margin-top:12px;background:#101426}.course-status{color:var(--mint)}
+.history-more{width:100%;justify-content:center;margin-top:8px;cursor:pointer}
+.memory-overlay{position:fixed;inset:0;z-index:50;display:none;background:#05070ddd;backdrop-filter:blur(16px);padding:clamp(0px,3vw,28px)}
+.memory-overlay.open{display:flex;align-items:center;justify-content:center}
+.memory-window{width:min(1120px,100%);height:min(900px,100%);min-height:0;border:1px solid #29334b;border-radius:22px;background:#0b1020;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 100px #000b}
+.memory-header{height:64px;flex:0 0 64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px;border-bottom:1px solid #ffffff18}
+.memory-header>div{text-align:center}.memory-header strong{display:block;font-size:15px}.memory-header small{color:#8895b5;font-size:10px}
+.memory-back,.memory-x{border:1px solid #ffffff22;background:#ffffff09;color:#dce5ff;border-radius:10px;padding:8px 12px}.memory-x{justify-self:end;font-size:20px;line-height:1}
+.memory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #ffffff12}
+.memory-tabs{display:flex;gap:5px;border:1px solid #ffffff22;padding:4px;border-radius:999px}.memory-tabs button{border:0;border-radius:999px;padding:7px 14px;background:transparent;color:#9daaca;font-size:11px}.memory-tabs button.active{background:#21406b;color:#dff5ff}
+.memory-search{display:flex;align-items:center;gap:8px;border:1px solid #ffffff22;border-radius:999px;padding:7px 13px;width:min(340px,60%);color:#91a5c9}.memory-search input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:12px}
+.memory-graph-wrap,.memory-cards{flex:1;min-height:0;overflow:auto;position:relative}
+.memory-graph{position:relative;width:100%;min-height:560px;height:100%;overflow:hidden;background:radial-gradient(ellipse at center,#153a3428,transparent 65%),linear-gradient(135deg,#10202b,#142b24 55%,#292b1a)}
+.memory-graph svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.memory-node{position:absolute;transform:translate(-50%,-50%);width:clamp(27px,3vw,38px);height:clamp(27px,3vw,38px);border:2px solid #0e312c;border-radius:50%;background:#32d28c;color:#06251c;box-shadow:0 0 0 3px #39e69a18,0 0 18px #25e69a44;display:grid;place-items:center;font:10px var(--mono);padding:0;cursor:pointer;z-index:2}
+.memory-node:hover,.memory-node:focus-visible{outline:2px solid #fff;outline-offset:3px;transform:translate(-50%,-50%) scale(1.2)}
+.memory-node.active{background:#a879ff;border-color:#e4d3ff;color:#160c32;box-shadow:0 0 0 5px #ad83ff22,0 0 25px #a879ffbb}
+.memory-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0c8ff,#9460ff 65%,#4c2695);box-shadow:0 0 35px #9d68ffb0;display:grid;place-items:center;color:#fff;font-size:11px;z-index:1}
+.memory-legend{position:absolute;z-index:3;top:12px;left:14px;display:flex;gap:14px;color:#c1d3d0;font-size:10px}.memory-legend span{display:flex;align-items:center;gap:6px}.memory-legend i{width:8px;height:8px;border-radius:50%;background:#32d28c}.memory-legend span+span i{background:#a879ff}
+.memory-cards{padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-content:start;gap:12px}
+.memory-card{border:1px solid #ffffff1b;border-radius:14px;padding:14px;background:#ffffff08;text-align:left;color:#e8edff;min-width:0}.memory-card:hover{border-color:#a879ff99;background:#ffffff10}.memory-card strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.memory-card small{display:block;color:#9aa8c8;margin-top:6px;font-size:10px}.memory-card p{color:#c0cbe3;font-size:11px;line-height:1.5;margin:9px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.memory-footer{padding:12px 18px;border-top:1px solid #ffffff15;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#8795b4;font-size:10px}
+@media(max-width:760px){.memory-overlay{padding:0}.memory-window{height:100dvh;border-radius:0;border:0}.memory-header{height:58px;flex-basis:58px;padding:0 12px}.memory-toolbar{padding:10px 12px;flex-wrap:wrap}.memory-search{width:100%;order:2}.memory-graph{min-height:calc(100dvh - 190px)}.memory-node{width:30px;height:30px}.memory-hub{width:48px;height:48px}.memory-footer{padding:10px 12px;flex-wrap:wrap}.history-more{font-size:10px;padding:7px}}
+</style></head><body>
+<div class="app"><aside class="side"><div class="brand"><div class="logo">✳</div><div>FlowPilot<small>INTELLIGENCE / 01</small></div></div><button class="new" id="newChat">＋ &nbsp; Nouvelle conversation</button><div class="section">HISTORIQUE RÉCENT</div><div class="history" id="history"><div class="empty">Vos conversations apparaîtront ici.</div></div><button class="attach history-more" id="showMemories" type="button">Voir plus · <span id="historyCount">0</span> conversations</button><div class="side-foot">FlowPilot Intelligence<br>Un espace de réflexion, de création et d'exploration.<br><br><a href="/" style="color:#9eacd2">← Retour au studio</a></div></aside>
 <main class="main"><header class="top"><span class="model">✧ &nbsp; FlowPilot Intelligence</span><a href="/about.html">À propos ↗</a></header><section class="conversation" id="conversation" aria-live="polite"><div class="welcome" id="welcome"><div class="planet"></div><h1>Vos idées méritent<br><span style="background:linear-gradient(95deg,var(--mint),var(--cyan),var(--violet));background-clip:text;color:transparent">un nouvel horizon.</span></h1><p>Je suis le copilote de FlowPilot. Réfléchissez, écrivez, planifiez, comprenez un sujet ou transformez une idée en prochaines étapes concrètes.</p><div class="suggestions"><button class="suggestion" data-prompt="Aide-moi à clarifier cette idée et à identifier les meilleures pistes :"><span class="glyph">⌁</span><b>Explorer une idée</b><span>Clarifier, approfondir et découvrir de nouvelles pistes.</span></button><button class="suggestion" data-prompt="Aide-moi à organiser ce projet en étapes concrètes :"><span class="glyph">◈</span><b>Planifier un projet</b><span>Transformer un objectif en plan d'action réaliste.</span></button><button class="suggestion" data-prompt="Explique-moi ce sujet clairement, avec des exemples :"><span class="glyph">✳</span><b>Comprendre un sujet</b><span>Une explication structurée, accessible et utile.</span></button></div></div><div class="messages" id="messages"></div></section>
 <div class="composer-wrap"><form class="composer" id="chatForm"><textarea id="prompt" rows="2" placeholder="Écrivez votre message à FlowPilot Intelligence…" aria-label="Votre message"></textarea><div class="file-list" id="fileList"></div><div class="scan-tools"><label class="attach">📷 Scanner / appareil photo<input id="scanCamera" type="file" accept="image/*" capture="environment"></label><label class="attach">🖼 Ajouter des images<input id="scanImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><button class="attach" type="button" id="memoryToggle">🧠 Mémoire : désactivée</button><button class="attach" type="button" id="taskIdeas">✓ Extraire des tâches</button><button class="attach" type="button" id="createCourse">📚 Créer un cours PDF/DOCX</button><button class="attach" type="button" id="createImage">🎨 Générer une image</button></div><div class="scan-result" id="scanResult" aria-live="polite"><h3 id="scanTitle">Résultat du scan</h3><p id="scanExplanation"></p><label for="scanText" class="hint">Texte extrait (modifiable avant export PDF)</label><textarea id="scanText"></textarea><div class="scan-tools"><button class="attach" type="button" id="scanPdf">⬇ Créer le PDF</button><button class="attach" type="button" id="scanAsk">Demander à FlowPilot</button></div></div><div class="composer-bottom"><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center"><label class="attach">＋ Ajouter des fichiers<input id="attachments" type="file" multiple accept=".pdf,.docx,.txt,.md,.csv,.json"></label><button class="attach" type="button" id="dictate" aria-label="Dicter un message au micro">🎙 Dicter</button><button class="attach" type="button" id="voiceMode" aria-pressed="false">◉ Conversation vocale</button></div><span class="hint" id="voiceStatus" aria-live="polite">3 fichiers · 5 Mo chacun · Entrée pour envoyer</span><button class="send" id="send" aria-label="Envoyer le message">➤</button></div></form><div class="notice" id="notice">Les conversations sont conservées dans ce navigateur. PDF, DOCX, TXT, MD, CSV et JSON · 5 Mo maximum par fichier. Les fichiers sont analysés sans être stockés.</div></div></main></div>
 
+<div class="memory-overlay" id="memoryOverlay" aria-hidden="true">
+<section class="memory-window" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+<header class="memory-header"><button class="memory-back" id="memoryClose" type="button">← Retour</button><div><strong id="memoryTitle">Souvenirs</strong><small id="memorySubtitle">0 conversation</small></div><button class="memory-x" id="memoryX" type="button" aria-label="Fermer">×</button></header>
+<div class="memory-toolbar"><div class="memory-tabs"><button type="button" class="active" data-memory-view="graph">Graphe</button><button type="button" data-memory-view="cards">Cartes</button></div><label class="memory-search"><span>⌕</span><input id="memorySearch" type="search" placeholder="Rechercher une conversation…"></label></div>
+<div class="memory-graph-wrap" id="memoryGraphWrap"><div class="memory-legend"><span><i></i> Conversations</span><span><i></i> Conversation active</span></div><div class="memory-graph" id="memoryGraph" aria-label="Graphe des conversations"></div></div>
+<div class="memory-cards hidden" id="memoryCards"></div>
+<footer class="memory-footer"><span id="memoryCountLabel">0 conversations enregistrées sur cet appareil</span><button class="attach" id="memoryExport" type="button">Exporter l’historique JSON</button></footer>
+</section></div>
 <div class="voice-stage" id="voiceStage" data-state="idle" role="dialog" aria-modal="true" aria-labelledby="voiceHeading" aria-hidden="true">
 <section class="voice-panel"><button class="voice-close" id="voiceClose" type="button" aria-label="Fermer">×</button>
 <div class="voice-top"><span>FLOWPILOT / VOICE</span><span class="voice-live"><i class="voice-dot"></i><span id="voiceLiveText">PRÊT</span></span></div>
@@ -40,9 +71,9 @@
 <script>
 const $=id=>document.getElementById(id),KEY='flowpilot.intelligence.history.v1';let chats=[],active=null,busy=false,pendingFiles=[];const MAX_FILES=3,MAX_FILE_SIZE=5*1024*1024,ALLOWED_EXT=['.pdf','.docx','.txt','.md','.csv','.json'];
 try{chats=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,60)))}catch{$('notice').textContent='Stockage local indisponible : cette conversation ne sera pas conservée après fermeture.'}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,200)))}catch{$('notice').textContent='Stockage local indisponible : cette conversation ne sera pas conservée après fermeture.'}}
 function titleFor(text){return text.trim().replace(/\s+/g,' ').slice(0,48)||'Nouvelle conversation'}
-function renderHistory(){const el=$('history');el.replaceChildren();if(!chats.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Vos conversations apparaîtront ici.';el.append(empty);return}chats.forEach(chat=>{const b=document.createElement('button');b.textContent=chat.title;b.className=chat.id===active?'active':'';b.title=chat.title;b.addEventListener('click',()=>openChat(chat.id));el.append(b)})}
+function renderHistory(){const el=$('history');el.replaceChildren();$('historyCount').textContent=chats.length;if(!chats.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Vos conversations apparaîtront ici.';el.append(empty);return}chats.slice(0,8).forEach(chat=>{const b=document.createElement('button');b.textContent=chat.title;b.className=chat.id===active?'active':'';b.title=chat.title;b.addEventListener('click',()=>openChat(chat.id));el.append(b)})}
 function renderMessages(){const chat=chats.find(c=>c.id===active);$('welcome').classList.toggle('hidden',!!chat?.messages?.length);const wrap=$('messages');wrap.replaceChildren();if(!chat)return;chat.messages.forEach(m=>{const row=document.createElement('article');row.className='message '+(m.role==='user'?'user':'assistant');const av=document.createElement('div');av.className='avatar';av.textContent=m.role==='user'?'◉':'✳';const content=document.createElement('div');content.className='bubble';const who=document.createElement('div');who.className='who';who.textContent=m.role==='user'?'VOUS':'FLOWPILOT INTELLIGENCE';const body=document.createElement('div');body.className='body';body.textContent=m.content;content.append(who,body);if(m.role==="assistant"){const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;margin-top:8px";const speak=document.createElement("button");speak.type="button";speak.className="attach";speak.textContent="🔊 Écouter";speak.addEventListener("click",()=>speakText(m.content));actions.append(speak);content.append(actions)}row.append(av,content);wrap.append(row)});$('conversation').scrollTop=$('conversation').scrollHeight}
 function openChat(id){active=id;renderHistory();renderMessages()}
 function newChat(){active=null;pendingFiles=[];renderFiles();renderHistory();renderMessages();$('prompt').focus()}
@@ -132,4 +163,59 @@ const originalSendMessage=sendMessage;
 sendMessage=async function(text,options={}){if(options.speak)setVoiceStatus('Je réfléchis à votre demande…');if(voiceState.recognition){try{voiceState.recognition.stop()}catch{}}await originalSendMessage(text);if(options.speak){const chat=chats.find(c=>c.id===active);const last=chat?.messages?.filter(m=>m.role==='assistant').slice(-1)[0];if(last)speakText(last.content)}};
 window.addEventListener('beforeunload',()=>{stopVoice()});
 renderHistory();if(chats.length)openChat(chats[0].id);
+function memoryDate(value){try{return new Date(value||Date.now()).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}catch{return ''}}
+function memorySnippet(chat){return (chat.messages||[]).find(m=>m.role==='user')?.content?.replace(/\s+/g,' ').slice(0,150)||'Conversation sans message'}
+function openMemoryChat(id){closeMemories();openChat(id);$('conversation').scrollTop=0}
+function renderMemoryGraph(query=''){
+ const graph=$('memoryGraph');graph.replaceChildren();
+ const filtered=chats.filter(c=>(c.title+' '+memorySnippet(c)).toLowerCase().includes(query.toLowerCase()));
+ $('memorySubtitle').textContent=filtered.length+' / '+chats.length+' conversations';
+ $('memoryCountLabel').textContent=chats.length+' conversations enregistrées sur cet appareil';
+ $('historyCount').textContent=chats.length;
+ if(!filtered.length){graph.style.height='560px';const empty=document.createElement('div');empty.className='empty';empty.textContent=query?'Aucune conversation ne correspond à cette recherche.':'Aucune conversation enregistrée pour le moment.';graph.append(empty);return}
+ const width=graph.clientWidth||800;
+ const perRing=18,ringCount=Math.ceil(filtered.length/perRing);
+ const height=Math.max(560,graph.clientHeight||620,ringCount*205+130);
+ graph.style.height=height+'px';
+ const cx=width/2,cy=height/2;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 '+width+' '+height);svg.setAttribute('preserveAspectRatio','none');
+ const positions=filtered.map((chat,i)=>{
+  const ring=Math.floor(i/perRing),within=i%perRing,count=Math.min(perRing,filtered.length-ring*perRing);
+  const radius=Math.min(width*.43,115+ring*88);
+  const angle=(Math.PI*2*within/count)-Math.PI/2+(ring%2)*.12;
+  return {chat,x:cx+Math.cos(angle)*radius,y:cy+Math.sin(angle)*radius,index:i};
+ });
+ positions.forEach(({chat,x,y})=>{
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1',cx);line.setAttribute('y1',cy);line.setAttribute('x2',x);line.setAttribute('y2',y);
+  line.setAttribute('stroke',chat.id===active?'#b18aff':'#45d99b');line.setAttribute('stroke-opacity',chat.id===active?'.9':'.25');line.setAttribute('stroke-width',chat.id===active?'1.8':'1');svg.append(line);
+ });
+ graph.append(svg);
+ const hub=document.createElement('div');hub.className='memory-hub';hub.textContent='✳';hub.title='FlowPilot';hub.style.top=(cy/height*100)+'%';graph.append(hub);
+ positions.forEach(({chat,x,y,index})=>{
+  const b=document.createElement('button');b.type='button';b.className='memory-node'+(chat.id===active?' active':'');
+  b.style.left=(x/width*100)+'%';b.style.top=(y/height*100)+'%';b.textContent=String(index+1);
+  b.title=chat.title+' · '+memoryDate(chat.updated);b.setAttribute('aria-label','Ouvrir la conversation '+chat.title);
+  b.addEventListener('click',()=>openMemoryChat(chat.id));graph.append(b);
+ });
+}
+function renderMemoryCards(query=''){
+ const wrap=$('memoryCards');wrap.replaceChildren();
+ const filtered=chats.filter(c=>(c.title+' '+memorySnippet(c)).toLowerCase().includes(query.toLowerCase()));
+ filtered.forEach((chat,i)=>{const b=document.createElement('button');b.type='button';b.className='memory-card';const title=document.createElement('strong');title.textContent=(i+1)+'. '+chat.title;const date=document.createElement('small');date.textContent=memoryDate(chat.updated)+' · '+(chat.messages?.length||0)+' messages';const p=document.createElement('p');p.textContent=memorySnippet(chat);b.append(title,date,p);b.addEventListener('click',()=>openMemoryChat(chat.id));wrap.append(b)});
+ if(!filtered.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Aucun résultat.';wrap.append(empty)}
+}
+let memoryView='graph';
+function renderMemories(){const q=$('memorySearch').value.trim();renderMemoryGraph(q);renderMemoryCards(q);$('memoryGraphWrap').classList.toggle('hidden',memoryView!=='graph');$('memoryCards').classList.toggle('hidden',memoryView!=='cards');document.querySelectorAll('[data-memory-view]').forEach(b=>b.classList.toggle('active',b.dataset.memoryView===memoryView))}
+function openMemories(){renderMemories();$('memoryOverlay').classList.add('open');$('memoryOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
+function closeMemories(){$('memoryOverlay').classList.remove('open');$('memoryOverlay').setAttribute('aria-hidden','true');$('memorySearch').value='';document.body.style.overflow=''}
+$('showMemories').addEventListener('click',openMemories);$('memoryClose').addEventListener('click',closeMemories);$('memoryX').addEventListener('click',closeMemories);
+$('memoryOverlay').addEventListener('click',e=>{if(e.target===$('memoryOverlay'))closeMemories()});
+document.querySelectorAll('[data-memory-view]').forEach(b=>b.addEventListener('click',()=>{memoryView=b.dataset.memoryView;renderMemories()}));
+$('memorySearch').addEventListener('input',renderMemories);
+$('memoryExport').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),conversations:chats},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='flowpilot-historique.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+window.addEventListener('resize',()=>{if($('memoryOverlay').classList.contains('open')&&memoryView==='graph')renderMemoryGraph($('memorySearch').value.trim())});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('memoryOverlay').classList.contains('open'))closeMemories()});
+
 </script></body></html>

@@ -292,6 +292,7 @@ def test_image_generation_is_independent_from_gemini_provider(monkeypatch):
     monkeypatch.setenv("FLOWPILOT_AI_PROVIDER", "gemini")
     monkeypatch.setenv("FLOWPILOT_GEMINI_API_KEY", "gemini-test-key")
     monkeypatch.delenv("FLOWPILOT_AI_API_KEY", raising=False)
+    monkeypatch.delenv("FLOWPILOT_IMAGE_API_KEY", raising=False)
     monkeypatch.setenv("FLOWPILOT_IMAGE_MODEL", "gemini-test-image")
     monkeypatch.setattr("flowpilot.ai.urllib.request.urlopen", fake_urlopen)
     assistant = AIWorkflowAssistant()
@@ -384,6 +385,7 @@ def test_gemini_image_quota_tries_independent_provider_before_svg(monkeypatch):
     def quota_urlopen(request, timeout):
         raise urllib.error.HTTPError(request.full_url, 429, "quota exhausted", {}, None)
     monkeypatch.setenv("FLOWPILOT_GEMINI_API_KEY", "gemini-test")
+    monkeypatch.setenv("FLOWPILOT_IMAGE_API_KEY", "independent-image-test-key")
     monkeypatch.setattr("flowpilot.ai.urllib.request.urlopen", quota_urlopen)
     assistant._generate_openai_compatible_image = lambda prompt: {
         "mime_type": "image/png", "image_base64": "cG5n", "model": "fallback-test"
