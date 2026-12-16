@@ -154,6 +154,15 @@ def chat_page():
     return HTMLResponse(CHAT.read_text(encoding="utf-8"))
 
 
+@app.get("/api/config")
+def public_config():
+    """Expose only the public Supabase URL and publishable key to the browser."""
+    return {
+        "supabase_url": os.getenv("SUPABASE_URL", "").rstrip("/"),
+        "supabase_publishable_key": os.getenv("SUPABASE_PUBLISHABLE_KEY", ""),
+    }
+
+
 @app.get("/api/health")
 def health():
     return {
