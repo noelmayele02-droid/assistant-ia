@@ -73,7 +73,7 @@ const $=id=>document.getElementById(id),KEY='flowpilot.intelligence.history.v1';
 try{chats=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,200)))}catch{$('notice').textContent='Stockage local indisponible : cette conversation ne sera pas conservée après fermeture.'}}
 function titleFor(text){return text.trim().replace(/\s+/g,' ').slice(0,48)||'Nouvelle conversation'}
-function renderHistory(){const el=$('history');el.replaceChildren();if(!chats.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Vos conversations apparaîtront ici.';el.append(empty);return}chats.slice(0,8).forEach(chat=>{const b=document.createElement('button');b.textContent=chat.title;b.className=chat.id===active?'active':'';b.title=chat.title;b.addEventListener('click',()=>openChat(chat.id));el.append(b)})}
+function renderHistory(){const el=$('history');el.replaceChildren();$('historyCount').textContent=chats.length;if(!chats.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Vos conversations apparaîtront ici.';el.append(empty);return}chats.slice(0,8).forEach(chat=>{const b=document.createElement('button');b.textContent=chat.title;b.className=chat.id===active?'active':'';b.title=chat.title;b.addEventListener('click',()=>openChat(chat.id));el.append(b)})}
 function renderMessages(){const chat=chats.find(c=>c.id===active);$('welcome').classList.toggle('hidden',!!chat?.messages?.length);const wrap=$('messages');wrap.replaceChildren();if(!chat)return;chat.messages.forEach(m=>{const row=document.createElement('article');row.className='message '+(m.role==='user'?'user':'assistant');const av=document.createElement('div');av.className='avatar';av.textContent=m.role==='user'?'◉':'✳';const content=document.createElement('div');content.className='bubble';const who=document.createElement('div');who.className='who';who.textContent=m.role==='user'?'VOUS':'FLOWPILOT INTELLIGENCE';const body=document.createElement('div');body.className='body';body.textContent=m.content;content.append(who,body);if(m.role==="assistant"){const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;margin-top:8px";const speak=document.createElement("button");speak.type="button";speak.className="attach";speak.textContent="🔊 Écouter";speak.addEventListener("click",()=>speakText(m.content));actions.append(speak);content.append(actions)}row.append(av,content);wrap.append(row)});$('conversation').scrollTop=$('conversation').scrollHeight}
 function openChat(id){active=id;renderHistory();renderMessages()}
 function newChat(){active=null;pendingFiles=[];renderFiles();renderHistory();renderMessages();$('prompt').focus()}
@@ -172,24 +172,32 @@ function renderMemoryGraph(query=''){
  $('memorySubtitle').textContent=filtered.length+' / '+chats.length+' conversations';
  $('memoryCountLabel').textContent=chats.length+' conversations enregistrées sur cet appareil';
  $('historyCount').textContent=chats.length;
- if(!filtered.length){const empty=document.createElement('div');empty.className='empty';empty.textContent=query?'Aucune conversation ne correspond à cette recherche.':'Aucune conversation enregistrée pour le moment.';graph.append(empty);return}
- const width=graph.clientWidth||800,height=Math.max(560,graph.clientHeight||620),cx=width/2,cy=height/2;
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+width+' '+height);svg.setAttribute('preserveAspectRatio','none');
- const radius=Math.max(100,Math.min(width,height)*.39);
- filtered.forEach((chat,i)=>{
-  const angle=(Math.PI*2*i/filtered.length)-Math.PI/2;
-  const x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;
+ if(!filtered.length){graph.style.height='560px';const empty=document.createElement('div');empty.className='empty';empty.textContent=query?'Aucune conversation ne correspond à cette recherche.':'Aucune conversation enregistrée pour le moment.';graph.append(empty);return}
+ const width=graph.clientWidth||800;
+ const perRing=18,ringCount=Math.ceil(filtered.length/perRing);
+ const height=Math.max(560,graph.clientHeight||620,ringCount*205+130);
+ graph.style.height=height+'px';
+ const cx=width/2,cy=height/2;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 '+width+' '+height);svg.setAttribute('preserveAspectRatio','none');
+ const positions=filtered.map((chat,i)=>{
+  const ring=Math.floor(i/perRing),within=i%perRing,count=Math.min(perRing,filtered.length-ring*perRing);
+  const radius=Math.min(width*.43,115+ring*88);
+  const angle=(Math.PI*2*within/count)-Math.PI/2+(ring%2)*.12;
+  return {chat,x:cx+Math.cos(angle)*radius,y:cy+Math.sin(angle)*radius,index:i};
+ });
+ positions.forEach(({chat,x,y})=>{
   const line=document.createElementNS('http://www.w3.org/2000/svg','line');
   line.setAttribute('x1',cx);line.setAttribute('y1',cy);line.setAttribute('x2',x);line.setAttribute('y2',y);
-  line.setAttribute('stroke',chat.id===active?'#b18aff':'#45d99b');line.setAttribute('stroke-opacity',chat.id===active?'.85':'.24');line.setAttribute('stroke-width',chat.id===active?'1.8':'1');svg.append(line);
+  line.setAttribute('stroke',chat.id===active?'#b18aff':'#45d99b');line.setAttribute('stroke-opacity',chat.id===active?'.9':'.25');line.setAttribute('stroke-width',chat.id===active?'1.8':'1');svg.append(line);
  });
  graph.append(svg);
- const hub=document.createElement('div');hub.className='memory-hub';hub.textContent='✳';hub.title='FlowPilot';graph.append(hub);
- filtered.forEach((chat,i)=>{
-  const angle=(Math.PI*2*i/filtered.length)-Math.PI/2;
-  const x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;
+ const hub=document.createElement('div');hub.className='memory-hub';hub.textContent='✳';hub.title='FlowPilot';hub.style.top=(cy/height*100)+'%';graph.append(hub);
+ positions.forEach(({chat,x,y,index})=>{
   const b=document.createElement('button');b.type='button';b.className='memory-node'+(chat.id===active?' active':'');
-  b.style.left=(x/width*100)+'%';b.style.top=(y/height*100)+'%';b.textContent=String(i+1);b.title=chat.title+' · '+memoryDate(chat.updated);b.setAttribute('aria-label','Ouvrir la conversation '+chat.title);b.addEventListener('click',()=>openMemoryChat(chat.id));graph.append(b);
+  b.style.left=(x/width*100)+'%';b.style.top=(y/height*100)+'%';b.textContent=String(index+1);
+  b.title=chat.title+' · '+memoryDate(chat.updated);b.setAttribute('aria-label','Ouvrir la conversation '+chat.title);
+  b.addEventListener('click',()=>openMemoryChat(chat.id));graph.append(b);
  });
 }
 function renderMemoryCards(query=''){
