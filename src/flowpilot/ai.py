@@ -294,7 +294,7 @@ class AIWorkflowAssistant:
             "Do not claim accreditation or guarantee outcomes. For a long course, prefer 6-8 modules "
             "and 3-5 substantial lessons per module. Keep the JSON valid and do not truncate fields.",
             brief,
-            max_output_tokens=min(65536, target_pages * 900),
+            max_output_tokens=min(65536, target_pages * 1400),
             max_attempts=1,
         )
         required = ("title", "description", "learning_objectives", "modules")
