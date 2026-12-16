@@ -252,7 +252,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('memoryOverlay').
 
 
 /* FlowPilot secure account + cross-device conversation sync */
-let cloudClient=null,cloudUser=null,cloudSyncTimer=null,cloudSyncing=false,cloudReady=false;
+let cloudClient=null,cloudUser=null,cloudSyncTimer=null,cloudSyncing=false,cloudSyncPending=false,cloudReady=false;
 function cloudStatus(message,isError=false){const el=$('cloudStatus');if(el){el.textContent=message;el.style.color=isError?'#ff9b9b':'#a8b7d1'}}
 function setCloudUser(user){
  const nextUser=user||null;
@@ -270,7 +270,8 @@ function setCloudUser(user){
  if(!cloudUser)cloudStatus(cloudReady?'Mode local : connectez-vous pour activer la sauvegarde cloud.':'Connexion cloud indisponible : vos conversations locales restent accessibles.');
 }
 function scheduleCloudSync(){
- if(!cloudClient||!cloudUser||cloudSyncing)return;
+ if(!cloudClient||!cloudUser)return;
+ if(cloudSyncing){cloudSyncPending=true;return}
  clearTimeout(cloudSyncTimer);
  cloudSyncTimer=setTimeout(()=>syncCloudConversations(false),1200);
 }
@@ -303,7 +304,7 @@ async function syncCloudConversations(showStatus=true){
   if($('memoryOverlay').classList.contains('open'))renderMemories();
   cloudStatus('Synchronisé · '+chats.length+' conversations disponibles sur vos appareils.');
  }catch(error){cloudStatus('Synchronisation impossible : '+(error.message||'erreur réseau ou droits Supabase'),true)}
- finally{cloudSyncing=false}
+ finally{cloudSyncing=false;if(cloudSyncPending){cloudSyncPending=false;scheduleCloudSync()}}
 }
 function saveLocalOnly(){try{localStorage.setItem(cloudUser?KEY+'.user.'+cloudUser.id:KEY,JSON.stringify(chats.slice(0,500)))}catch{}}
 function loadUserLocalHistory(userId){try{const value=JSON.parse(localStorage.getItem(KEY+'.user.'+userId)||'[]');return Array.isArray(value)?value:[]}catch{return []}}
@@ -338,7 +339,7 @@ async function initCloud(){
   if(data.session?.user){await syncCloudConversations(true);await loadCloudFacts()}
  }catch(error){cloudStatus('Cloud indisponible : '+(error.message||'vérifiez la configuration réseau'),true)}
 }
-async async function cloudResetPassword(){
+async function cloudResetPassword(){
  if(!cloudClient)return cloudStatus('Le service de compte n’est pas encore initialisé.',true);
  const email=$('cloudEmail').value.trim();if(!email)return cloudStatus('Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation.',true);
  try{const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/chat.html'});if(error)throw error;cloudStatus('Si ce compte existe, un e-mail de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables.')}
